@@ -1,0 +1,2737 @@
+{
+  "aggregates": {
+    "accounting": {
+      "cash_conservation_ok_records": 300,
+      "error_count": 0,
+      "formal_records_checked": 300,
+      "invariant_ok_records": 300,
+      "max_abs_cash_drift": 1.0151446126401424,
+      "max_abs_department_flow_residual": 2.153683453798294e-09,
+      "max_abs_exp_vs_income": 4.94765117764473e-10,
+      "max_abs_exp_vs_prod": 4.94765117764473e-10,
+      "max_abs_prod_vs_income": 2.9103830456733704e-11,
+      "max_relative_cash_drift": 3.5951488344380004e-08,
+      "warning_count": 0
+    },
+    "artifacts": {
+      "artifact_count": 325,
+      "run_count": 5,
+      "size_bytes": 73648786
+    },
+    "calibration": {
+      "display_mean_abs_z": "1.00",
+      "mean_abs_z": 1.004205830089091,
+      "metrics": {
+        "cons_rel_volatility": {
+          "abs_z": 1.2353123382703202,
+          "mean": 0.90882808456758,
+          "population_stddev": 0.17935155267799804,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "firm_revenue_skew": {
+          "abs_z": 0.4332601678882524,
+          "mean": 3.1498902518323786,
+          "population_stddev": 0.05176329052841541,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "income_gini": {
+          "abs_z": 0.47050628424713525,
+          "mean": 0.41823037705482813,
+          "population_stddev": 0.015085698444210068,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "infl_persistence": {
+          "abs_z": null,
+          "mean": -0.20238737414931102,
+          "population_stddev": 0.12392554384446867,
+          "valid_runs": 5,
+          "within_target": null
+        },
+        "infl_persistence_lf": {
+          "abs_z": 0.25002712364028623,
+          "mean": 0.5374932190899284,
+          "population_stddev": 0.12107078202493672,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "inv_rel_volatility": {
+          "abs_z": 1.1465124664641992,
+          "mean": 1.2802313003037011,
+          "population_stddev": 0.39109738784672915,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "labor_share": {
+          "abs_z": null,
+          "mean": 0.28737109015189993,
+          "population_stddev": 0.019168315356988052,
+          "valid_runs": 5,
+          "within_target": null
+        },
+        "mpc": {
+          "abs_z": 1.0400449145709818,
+          "mean": 0.19199101708580363,
+          "population_stddev": 0.062359538807690976,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "output_persistence": {
+          "abs_z": 0.4526344228502216,
+          "mean": 0.43579032685506647,
+          "population_stddev": 0.3619092939766185,
+          "valid_runs": 5,
+          "within_target": true
+        },
+        "u_mean": {
+          "abs_z": null,
+          "mean": 0.1221045197740113,
+          "population_stddev": 0.004838472636429557,
+          "valid_runs": 5,
+          "within_target": null
+        },
+        "u_volatility": {
+          "abs_z": 2.7152397633561147,
+          "mean": 2.929143858013669,
+          "population_stddev": 0.7153330260422358,
+          "valid_runs": 5,
+          "within_target": false
+        },
+        "wealth_gini": {
+          "abs_z": 1.294314989514307,
+          "mean": 0.7205685010485693,
+          "population_stddev": 0.007310389871793279,
+          "valid_runs": 5,
+          "within_target": true
+        }
+      },
+      "scored_total": 9,
+      "scored_within_target": 8
+    },
+    "regularities": {
+      "okun": {
+        "mean_run_r": -0.31615599550406676,
+        "negative_runs": 5,
+        "pooled_observations": 232,
+        "pooled_point_r": -0.2448413692587782,
+        "population_stddev_run_r": 0.1477686983597346,
+        "valid_runs": 5
+      },
+      "phillips": {
+        "mean_run_r": -0.2859519661675732,
+        "negative_runs": 5,
+        "pooled_observations": 235,
+        "pooled_point_r": -0.2747699124973403,
+        "population_stddev_run_r": 0.05791587355200685,
+        "valid_runs": 5
+      }
+    }
+  },
+  "analysis_provenance": {
+    "code_dirty": false,
+    "commit": "e8f727bd93eeaf8eb0b3436b7f0bc70134a79086",
+    "source_root_layout": "v1_repository_root",
+    "sources": [
+      {
+        "id": "accounting_invariants",
+        "path": "agenteconomy/utils/accounting_invariants.py",
+        "role": "formula_reference_only",
+        "sha256": "879bbc788988d2b7518ccaa3da004e7ca0380202972036c78500d851940a953f",
+        "size_bytes": 37394
+      },
+      {
+        "id": "calibration",
+        "path": "tools/calibration_table.py",
+        "role": "post_hoc_analysis",
+        "sha256": "05a89d04b0fc18722e7cc9772a21ea0130c084070078d594a41e341be712c227",
+        "size_bytes": 9760
+      },
+      {
+        "id": "cash_conservation",
+        "path": "agenteconomy/simulation/simulator.py",
+        "role": "formula_reference_only",
+        "sha256": "7d2e349782848ff63993e153d1c7053404eb0bd19f8a94556aee0346ad4197fc",
+        "size_bytes": 298839
+      },
+      {
+        "id": "gdp_accounting",
+        "path": "agenteconomy/center/Ecocenter.py",
+        "role": "formula_reference_only",
+        "sha256": "88ae1842e95b2ff5aa853a1797ee20e6b960a953525c17471945567c20570d8a",
+        "size_bytes": 171774
+      },
+      {
+        "id": "llm_comparison",
+        "path": "tools/plot_llm_results.py",
+        "role": "post_hoc_analysis",
+        "sha256": "95b68718e1a9afcbbb2ab81f5732bfd9aea9ca13e216858d5bd73084cb5ce453",
+        "size_bytes": 7874
+      },
+      {
+        "id": "regularities",
+        "path": "tools/plot_negative_regularities.py",
+        "role": "post_hoc_analysis",
+        "sha256": "7701946b198c657ec7d0e2463d93682e30bda259100f9ff1bcaac628cf47e897",
+        "size_bytes": 4816
+      }
+    ]
+  },
+  "artifact_root_layout": "v1_output_directory",
+  "baseline_id": "v1-calibgrid-ls035-20260627",
+  "claim_scope": "artifact_integrity_and_frozen_analysis_only",
+  "limitations": {
+    "analysis_verification_requires_external_root": true,
+    "artifact_verification_requires_external_root": true,
+    "filesystem_race_detection": "metadata_based_not_adversarial",
+    "pooled_regularities_recomputable_from_manifest": false,
+    "raw_artifacts_in_repository": false,
+    "run_reproducibility": "not_claimed",
+    "runtime_commit": "unknown",
+    "runtime_config": "unknown",
+    "seed_semantics": "historical_directory_label_only",
+    "v1_mechanism_migration": "selective_not_implied_by_baseline",
+    "v2_accounting_closure": "not_claimed"
+  },
+  "metric_definitions": {
+    "accounting": {
+      "burnin_applied": false,
+      "cash_ok_formula": "abs_drift_lte_max_abs_baseline_times_1e-6_or_1e-3",
+      "embedded_cash_values_are_authoritative": true,
+      "formula_version": "v1-accounting-snapshot-2026-06-27",
+      "record_window": {
+        "first_month": 1,
+        "formal_records_per_run": 60,
+        "last_month": 60
+      },
+      "relative_cash_drift_formula": "abs_embedded_drift_over_max_abs_embedded_baseline_or_one",
+      "source_paths": {
+        "cash_baseline_month": "details.accounting_invariants.cash_conservation.baseline_month",
+        "cash_baseline_total": "details.accounting_invariants.cash_conservation.baseline_total_cash",
+        "cash_drift": "details.accounting_invariants.cash_conservation.drift",
+        "cash_ok": "details.accounting_invariants.cash_conservation.ok",
+        "cash_total": "details.accounting_invariants.cash_conservation.total_cash",
+        "department_flow_residual": "details.accounting_invariants.metrics.department_flow_summary.total_net_flow_residual",
+        "errors": "details.accounting_invariants.errors",
+        "exp_vs_income": "macro.gdp_comprehensive.gdp_by_method.discrepancy.exp_vs_income",
+        "exp_vs_prod": "macro.gdp_comprehensive.gdp_by_method.discrepancy.exp_vs_prod",
+        "gdp_expenditure": "macro.gdp_comprehensive.gdp_by_method.expenditure",
+        "gdp_income": "macro.gdp_comprehensive.gdp_by_method.income",
+        "gdp_production": "macro.gdp_comprehensive.gdp_by_method.production",
+        "invariant_ok": "details.accounting_invariants.ok",
+        "ledger_total_cash": "details.accounting_invariants.metrics.ledger_total_cash",
+        "prod_vs_income": "macro.gdp_comprehensive.gdp_by_method.discrepancy.prod_vs_income",
+        "warnings": "details.accounting_invariants.warnings"
+      }
+    },
+    "calibration": {
+      "cross_run_dispersion": "statistics_pstdev",
+      "cross_run_mean": "statistics_mean",
+      "cross_run_nulls": "exclude",
+      "drop_first_records": 12,
+      "formula_version": "v1-calibration-table-2026-07-13",
+      "mean_abs_z_formula": "statistics_mean_of_scored_non_null_abs_z",
+      "measurement_window": {
+        "first_month": 13,
+        "last_month": 60,
+        "source_snapshots": 48
+      },
+      "metrics": [
+        {
+          "derived_observations": 48,
+          "estimation_observations": 48,
+          "expected_entities": null,
+          "id": "u_volatility",
+          "note": "Unemployment cyclical std (pp)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "labor_market.unemployment_rate"
+          ],
+          "source_snapshots": 48,
+          "target": 1.3,
+          "tolerance": 0.6,
+          "transform": "linear_detrended_population_std_pp",
+          "unit": "percentage_points",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 48,
+          "estimation_observations": 47,
+          "expected_entities": null,
+          "id": "infl_persistence",
+          "note": "Inflation AC(1) - monthly (high-freq)",
+          "scored": false,
+          "source_path_policy": "all",
+          "source_paths": [
+            "macro.inflation_rate"
+          ],
+          "source_snapshots": 48,
+          "target": 0.6,
+          "tolerance": 0.25,
+          "transform": "ac1_after_nan_filter",
+          "unit": "correlation",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 46,
+          "estimation_observations": 45,
+          "expected_entities": null,
+          "id": "infl_persistence_lf",
+          "note": "Inflation AC(1) - 3mo-MA (freq-comparable)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "macro.inflation_rate"
+          ],
+          "source_snapshots": 48,
+          "target": 0.6,
+          "tolerance": 0.25,
+          "transform": "ma3_then_ac1_after_nan_filter",
+          "unit": "correlation",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 48,
+          "estimation_observations": 47,
+          "expected_entities": null,
+          "id": "output_persistence",
+          "note": "Real-GDP cyclical AC(1) (detrended level)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "macro.real_gdp"
+          ],
+          "source_snapshots": 48,
+          "target": 0.3,
+          "tolerance": 0.3,
+          "transform": "log_level_detrended_ac1",
+          "unit": "correlation",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 47,
+          "estimation_observations": 47,
+          "expected_entities": null,
+          "id": "cons_rel_volatility",
+          "note": "Consumption vol / output vol (<1)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "macro.gdp_comprehensive.expenditure_components.consumption.total",
+            "macro.real_gdp"
+          ],
+          "source_snapshots": 48,
+          "target": 0.6,
+          "tolerance": 0.25,
+          "transform": "log_growth_population_std_ratio",
+          "unit": "ratio",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 47,
+          "estimation_observations": 47,
+          "expected_entities": null,
+          "id": "inv_rel_volatility",
+          "note": "Investment vol / output vol (>1)",
+          "scored": true,
+          "source_path_policy": "primary_then_fallback",
+          "source_paths": [
+            "macro.gdp_comprehensive.expenditure_components.investment.total_investment",
+            "macro.gdp_comprehensive.expenditure_components.investment.inventory_investment",
+            "macro.real_gdp"
+          ],
+          "source_snapshots": 48,
+          "target": 3.0,
+          "tolerance": 1.5,
+          "transform": "level_difference_population_std_ratio",
+          "unit": "ratio",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": null,
+          "estimation_observations": 66,
+          "expected_entities": 66,
+          "id": "firm_revenue_skew",
+          "note": "Firm revenue right-skew (>0 heavy tail)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "details.firm_financials.*.monthly_income"
+          ],
+          "source_snapshots": 1,
+          "target": 2.5,
+          "tolerance": 1.5,
+          "transform": "population_third_standardized_moment",
+          "unit": "standardized_skewness",
+          "window": "final_measurement_month_60"
+        },
+        {
+          "derived_observations": null,
+          "estimation_observations": 50,
+          "expected_entities": 50,
+          "id": "income_gini",
+          "note": "Household income Gini",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "household.by_household.*.income.total"
+          ],
+          "source_snapshots": 1,
+          "target": 0.39,
+          "tolerance": 0.06,
+          "transform": "nonnegative_gini",
+          "unit": "gini_coefficient",
+          "window": "final_measurement_month_60"
+        },
+        {
+          "derived_observations": null,
+          "estimation_observations": 46,
+          "expected_entities": 50,
+          "id": "wealth_gini",
+          "note": "Household wealth Gini",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "household.by_household.*.balance"
+          ],
+          "source_snapshots": 1,
+          "target": 0.85,
+          "tolerance": 0.1,
+          "transform": "nonnegative_gini",
+          "unit": "gini_coefficient",
+          "window": "final_measurement_month_60"
+        },
+        {
+          "derived_observations": null,
+          "estimation_observations": 48,
+          "expected_entities": 50,
+          "id": "mpc",
+          "note": "Marginal propensity to consume (0,1)",
+          "scored": true,
+          "source_path_policy": "all",
+          "source_paths": [
+            "household.by_household.*.income.total",
+            "household.by_household.*.consumption.total"
+          ],
+          "source_snapshots": 1,
+          "target": 0.4,
+          "tolerance": 0.2,
+          "transform": "ols_consumption_on_income_slope",
+          "unit": "currency_per_currency",
+          "window": "final_measurement_month_60"
+        },
+        {
+          "derived_observations": 48,
+          "estimation_observations": 48,
+          "expected_entities": null,
+          "id": "u_mean",
+          "note": "Unemployment level",
+          "scored": false,
+          "source_path_policy": "all",
+          "source_paths": [
+            "labor_market.unemployment_rate"
+          ],
+          "source_snapshots": 48,
+          "target": 0.05,
+          "tolerance": 0.02,
+          "transform": "nanmean",
+          "unit": "fraction",
+          "window": "measurement_months_13_60"
+        },
+        {
+          "derived_observations": 48,
+          "estimation_observations": 48,
+          "expected_entities": null,
+          "id": "labor_share",
+          "note": "Labor share (comp/GDP)",
+          "scored": false,
+          "source_path_policy": "all",
+          "source_paths": [
+            "macro.labor_share"
+          ],
+          "source_snapshots": 48,
+          "target": 0.58,
+          "tolerance": 0.04,
+          "transform": "nanmean",
+          "unit": "fraction",
+          "window": "measurement_months_13_60"
+        }
+      ],
+      "one_valid_run_stddev": 0.0,
+      "result_nonfinite": "json_null",
+      "score_formula": "abs_mean_minus_target_over_tolerance",
+      "scored_denominator": "scored_metrics_with_non_null_abs_z",
+      "within_target_threshold": 1.5,
+      "zero_valid_runs": "all_derived_values_null"
+    },
+    "numeric_comparison": {
+      "abs_tol": 1e-12,
+      "rel_tol": 1e-12
+    },
+    "regularities": {
+      "candidate_lags": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "correlation": "pearson_pairwise_nan_filtered",
+      "drop_first_records": 12,
+      "formula_version": "v1-best-negative-lag-2026-07-13",
+      "measurement_window": {
+        "first_month": 13,
+        "last_month": 60,
+        "source_snapshots": 48
+      },
+      "metrics": {
+        "okun": {
+          "unit_x": "percentage_points",
+          "unit_y": "percent_growth",
+          "x_source_path": "labor_market.unemployment_rate",
+          "x_transform": "first_difference_times_100",
+          "y_source_path": "macro.real_gdp",
+          "y_transform": "positive_natural_log_first_difference_times_100"
+        },
+        "phillips": {
+          "unit_x": "percentage_points",
+          "unit_y": "percent",
+          "x_source_path": "labor_market.unemployment_rate",
+          "x_transform": "linear_detrend_times_100",
+          "y_source_path": "macro.inflation_rate",
+          "y_transform": "linear_detrend_times_100"
+        }
+      },
+      "minimum_pairs": 4,
+      "pooled_method": "concatenate_each_run_at_its_selected_lag_then_pearson",
+      "selection": "minimum_valid_r_then_lowest_lag"
+    }
+  },
+  "run_level_reproducibility": false,
+  "runs": [
+    {
+      "artifact_prefix": "calibgrid_12345_ls035/run_20260627_171326",
+      "artifacts": [
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0001.json",
+          "sha256": "74d2d56686628411c2f11de260acf2bf4312c294bc0766b90c0ba6adc8baa4c9",
+          "size_bytes": 231000
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0002.json",
+          "sha256": "5c418e9e8cc032748e08db57ec65a532cd202be67515d26dd5fafdf4623b4713",
+          "size_bytes": 228730
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0003.json",
+          "sha256": "d5c935f66bcbc282763936a5007dbba7618e8b024c3369efc20b95ad6f8312c1",
+          "size_bytes": 229258
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0004.json",
+          "sha256": "082a382c50d6b9f2319bfe60a7194788a809f281c6a3184a238d7c3d64cc5144",
+          "size_bytes": 225879
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0005.json",
+          "sha256": "7d3fae53a6ae77b0adb8a1b4e8dc066f75c434325f3f9a10f946b870a7674fb7",
+          "size_bytes": 227101
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0006.json",
+          "sha256": "07326e46c30fe3ffacd6c819a2e0db454a1074af803afd234a9eac7c2ab2689d",
+          "size_bytes": 227638
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0007.json",
+          "sha256": "c45bf3ab8ebe6fa1d6fcea9c0c967e276981f84db594cca2dc435ca39cc528c8",
+          "size_bytes": 224496
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0008.json",
+          "sha256": "898601637129cdf4ab0494b5b65fea7a048e54224c19b9e789d2bc0139d27bbf",
+          "size_bytes": 226140
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0009.json",
+          "sha256": "af34f8f169b977a397c0e1b12f46c78b262190fec787775c1ebde5a3e6023445",
+          "size_bytes": 225471
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0010.json",
+          "sha256": "b48e7e5aab13f4d7366d5ffb460d06573e30ec745d39b120a66c1b6b31481060",
+          "size_bytes": 224556
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0011.json",
+          "sha256": "7655e00f246da0a194438e58ac9c7837c7973647c6de3cfd5206e2ac38f55885",
+          "size_bytes": 224118
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0012.json",
+          "sha256": "05a80b491a17c7cc6e021a362d886df8d97963fd4ff4c47d3cfb1ee347717d46",
+          "size_bytes": 223289
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0013.json",
+          "sha256": "71e6989c30cd45302810a7124c7f22ef5cdda1b1af2f47851dbae08f732588ff",
+          "size_bytes": 224818
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0014.json",
+          "sha256": "2a6e70526f81c41c71d3d81f30b5385f54e6698dbbd2f9c73096f857ab1667e7",
+          "size_bytes": 223434
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0015.json",
+          "sha256": "85b65b151f679c17043c851371c06f9841291b5e6a303a57568c5c348d31401a",
+          "size_bytes": 224580
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0016.json",
+          "sha256": "ba6b5ff9f9a1f4623e62305bea5b0b1d4883f2f974c79e2aec44e02c97f00933",
+          "size_bytes": 224400
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0017.json",
+          "sha256": "921594212c2af0eee5a2d5faf4ae4120352a36929d078dc537f24ef2f539cbbb",
+          "size_bytes": 224337
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0018.json",
+          "sha256": "2e746a3e6d027b7223506db7865afbd031880bde163d998e2ef492d40ea3a6fb",
+          "size_bytes": 221627
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0019.json",
+          "sha256": "30020638c2e2c5b0831b48cd7ee5ea9db574f5fbefbc6b19e1ad795d0169b75d",
+          "size_bytes": 224391
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0020.json",
+          "sha256": "5ec6959f08ba91d975a994d03179355ad7940cd575fe032a7fd1942914c65a15",
+          "size_bytes": 224505
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0021.json",
+          "sha256": "54f52c1731c54adf09803d3fc274af3ec8d922936cd0a892d9a188f33bdc4a7f",
+          "size_bytes": 223249
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0022.json",
+          "sha256": "1cac0e164a3363b888618b18e7c7eaeeb6b3df2c0611c835930d9f2db2980fc7",
+          "size_bytes": 223001
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0023.json",
+          "sha256": "fd08d171fc1a95cef8de107f773d071d23d31061f4147f2784e3a8ccddaac2a1",
+          "size_bytes": 223608
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0024.json",
+          "sha256": "54db2a542980a6602f3835e473c8a03f3caeb19b596f27d2bb5a29a0fa306908",
+          "size_bytes": 220391
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0025.json",
+          "sha256": "ef11260df3950e065237177bb8d5eb77c2f06f67ccc64a0aadfd23d7922eca0b",
+          "size_bytes": 223495
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0026.json",
+          "sha256": "78989ba4662b1d85b93e12019f4b0a45efa3b01bd089b02893f5b640bcbc0911",
+          "size_bytes": 222641
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0027.json",
+          "sha256": "b4146fb5e8c4c40a1fa1574d1d0bdd43f06f71e1bc4c82f8badc7400e6c3c030",
+          "size_bytes": 222305
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0028.json",
+          "sha256": "73dc3bb0de9519a2126271c8c4f1bb2fd5810ac1e3289c906c0f7b4ba58b5036",
+          "size_bytes": 222317
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0029.json",
+          "sha256": "c15be255ce646de199f5f61c34480eef71432580908cec164adab24918ec4ff5",
+          "size_bytes": 221218
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0030.json",
+          "sha256": "f62ea42d39d36d353a37c9f6d2cc580afcb01ba58dfb6873ae11c67e40256275",
+          "size_bytes": 221342
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0031.json",
+          "sha256": "458e37dc2d99fed2853fce36c67906b8164ea3241857b3f0702f3b73ecf3f66e",
+          "size_bytes": 221897
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0032.json",
+          "sha256": "854c49e3ec09225c9840b54c36e56d9458aebb0c666204471f60f15591d91fb8",
+          "size_bytes": 222453
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0033.json",
+          "sha256": "868268d3f05540f8bc278139045335cab2a88c3ab1c0f2a2a34186e7a53c2267",
+          "size_bytes": 223219
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0034.json",
+          "sha256": "3b8c254d0063dc8999ed156d2dd83ed1d7af0ca778b810256610ab734f411d2f",
+          "size_bytes": 221846
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0035.json",
+          "sha256": "4512d31c25b7f6cdaf5b91b80c8902fac2241264e8344c94e3a1ac2b4026c580",
+          "size_bytes": 222520
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0036.json",
+          "sha256": "876473766d37ae87385920039ae7279cb472cec183c0682bd534ff1efe19a614",
+          "size_bytes": 221006
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0037.json",
+          "sha256": "fb8eb07ea87493f6c24178394cf13525e1226429f02dba47043b0bda77584b12",
+          "size_bytes": 222317
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0038.json",
+          "sha256": "4af9458cb8465393b66d4811b6674c00f847576129358b51e53c73adcdaf7800",
+          "size_bytes": 224229
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0039.json",
+          "sha256": "3ccc3665c9395f25e6867458d47346f9bc9f161cdf229a754e8bcf7923352b91",
+          "size_bytes": 222667
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0040.json",
+          "sha256": "4b6492abfd6f78a2e1a5d9013cfd0bc455fb5054698db350dd95bb0372eb3732",
+          "size_bytes": 222477
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0041.json",
+          "sha256": "0a4fdcd84e6b81c76fa0dd3f4fe217326f2cf93bbbcdf45c0543adb92baaafe1",
+          "size_bytes": 223147
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0042.json",
+          "sha256": "8d117af94262720c12836242aea0c3f1f623459afec501c2ed4035693dfdd81a",
+          "size_bytes": 221885
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0043.json",
+          "sha256": "72b0fb589793aa2771a252ffcf4d4d958eea6beac79450c54c096fd187c30efc",
+          "size_bytes": 221104
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0044.json",
+          "sha256": "1443d71aeeb064b28c00021ef8148034b9b13e15ac815303ef922236a5d1cd42",
+          "size_bytes": 221455
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0045.json",
+          "sha256": "ef8032429c9183164f8a19730c42536a21c0ef5ea4184eb3b10705167c8dcc1f",
+          "size_bytes": 222039
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0046.json",
+          "sha256": "b6590ca5c4f8d7d7ee1f2d73fdb88a4b1aaead89aa83aafeb812a7c03fc94f02",
+          "size_bytes": 221555
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0047.json",
+          "sha256": "f03c26086f2b2710a42559a69d477a4929d2c1e719c0de2e48f961602bbf976e",
+          "size_bytes": 222975
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0048.json",
+          "sha256": "674a65edf2e5ba87922dc3eccdbbfaf03e82dc6bcade60480f6f223392e09621",
+          "size_bytes": 223112
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0049.json",
+          "sha256": "ac40438ffcc7ddaa82cb167fc3aef3b0255206c738cebaae2fe89ce60c96d491",
+          "size_bytes": 223772
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0050.json",
+          "sha256": "9e864d786511bbfc6c968007fd98dd17820128c2e81e81be27f28183116664c5",
+          "size_bytes": 223125
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0051.json",
+          "sha256": "951d4a7657d945979a56ad93e0831d8186947b1f072c6353433ad17f9e919901",
+          "size_bytes": 223411
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0052.json",
+          "sha256": "329f632df6667e42001c85066e597b3392b6185aece7bc87ce11f01bb55240c1",
+          "size_bytes": 220360
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0053.json",
+          "sha256": "964e76cb57ff3ff44ea7b2cc21b3c79d5240f32b48649bf7a84b9dc8eec49536",
+          "size_bytes": 223280
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0054.json",
+          "sha256": "375c6844180696926639891c8e617b7822bc12a5384d56e5414e15492a5abfce",
+          "size_bytes": 222177
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0055.json",
+          "sha256": "6e4e562cf1a76981de47115651e8e8129780487424e7ee7fadfdd9faf7d90ab2",
+          "size_bytes": 223601
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0056.json",
+          "sha256": "6f2c0ca4b2236d049cf3db158afe2f0347c1305cb0e87097a7ebb708c996e1ea",
+          "size_bytes": 224195
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0057.json",
+          "sha256": "bbb656bc77203fb73580bf06b93ca3c75648b81bb898ef154e31c592f36c984a",
+          "size_bytes": 224345
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0058.json",
+          "sha256": "b3e3f5f1a87dd7de2463d457dacd4a0e5182e610b7c06bfb7d74c790704a72bb",
+          "size_bytes": 222779
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0059.json",
+          "sha256": "cb43a39baf0028b4c944240a43b4915602317e0676655eb4b7baef912383f182",
+          "size_bytes": 224245
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/month_0060.json",
+          "sha256": "92406498a8fdc9c7861724312ad648d20e4d5797dce27168a49469bd5b33da5c",
+          "size_bytes": 222951
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/preheat_0000.json",
+          "sha256": "015d8e0830e0399c0b2813333cbc930f6c56b58d995f4206fceb7759a387a2bb",
+          "size_bytes": 157972
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/preheat_0001.json",
+          "sha256": "3ae9847205bcc1239068f0ef830b0d8fa1672276e744068f917b6d04b4a567e2",
+          "size_bytes": 219513
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/preheat_0002.json",
+          "sha256": "158badeecd9613db27cd317cbf7531a6b77ba2e742479231ec58389a35cb7b3f",
+          "size_bytes": 230658
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/preheat_0003.json",
+          "sha256": "03d044ba692422e006f485e1a2db91c0387537b60543bc2534a2c7932c86e1b4",
+          "size_bytes": 230019
+        },
+        {
+          "kind": "stage_event_log",
+          "path": "calibgrid_12345_ls035/run_20260627_171326/stage_events.jsonl",
+          "sha256": "25e068d560a0500e935f18a716ad8b034e6411bd5d87f457b178002a5412f357",
+          "size_bytes": 484197
+        }
+      ],
+      "formal_records": 60,
+      "preheat_records": 4,
+      "results": {
+        "accounting": {
+          "cash_conservation_ok_records": 60,
+          "error_count": 0,
+          "formal_records_checked": 60,
+          "invariant_ok_records": 60,
+          "max_abs_cash_drift": 0.84232072904706,
+          "max_abs_department_flow_residual": 1.862645149230957e-09,
+          "max_abs_exp_vs_income": 3.4924596548080444e-10,
+          "max_abs_exp_vs_prod": 3.4924596548080444e-10,
+          "max_abs_prod_vs_income": 2.9103830456733704e-11,
+          "max_relative_cash_drift": 2.983093750637874e-08,
+          "warning_count": 0
+        },
+        "calibration_moments": {
+          "cons_rel_volatility": 0.7926760297971426,
+          "firm_revenue_skew": 3.1209598747596394,
+          "income_gini": 0.41283746733018134,
+          "infl_persistence": -0.24781715890691342,
+          "infl_persistence_lf": 0.49515803106720785,
+          "inv_rel_volatility": 1.7099022349506463,
+          "labor_share": 0.2727760551951088,
+          "mpc": 0.16869414034494276,
+          "output_persistence": 0.07721010453887528,
+          "u_mean": 0.11440677966101694,
+          "u_volatility": 2.011616907168508,
+          "wealth_gini": 0.7295121741235462
+        },
+        "regularities": {
+          "okun": {
+            "lag": 1,
+            "paired_observations": 46,
+            "r": -0.5378961146582751
+          },
+          "phillips": {
+            "lag": 2,
+            "paired_observations": 46,
+            "r": -0.3010155489114565
+          }
+        }
+      },
+      "run_id": "20260627_171326",
+      "seed": 12345,
+      "seed_source": "historical_directory_label",
+      "stage_event_logs": 1
+    },
+    {
+      "artifact_prefix": "calibgrid_2026_ls035/run_20260627_172358",
+      "artifacts": [
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0001.json",
+          "sha256": "6fb956dfab980257e84e3c2e2e6b8c9207bffcdc85c84097041fa1b2d1d358ea",
+          "size_bytes": 228792
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0002.json",
+          "sha256": "bd1960ff66ff85ce88d586f5fc034e49d607413ebe8e8d73b2859bf96ca40f22",
+          "size_bytes": 228053
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0003.json",
+          "sha256": "3b2a199bb58fb4d9d607f515c869d268337a4d50e6c85952c935a27ebdda5d59",
+          "size_bytes": 228433
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0004.json",
+          "sha256": "fb7da6a6935c186906e220f2773785f44893dbb7b06f26c386ea16d0c3f1fee3",
+          "size_bytes": 228174
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0005.json",
+          "sha256": "982e12e34f8da8cc0786f020ac652de52ff395f2d20be1e18a71517f5ea7cb5b",
+          "size_bytes": 227910
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0006.json",
+          "sha256": "44c5fe81e15dbb572292db8826f144a6448fa5cf353ebda7942b17be8f137612",
+          "size_bytes": 226506
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0007.json",
+          "sha256": "6d9001d1663d1fb22e96b5a3bfb75614f7f02f8050314fd8ab3fa3011144de85",
+          "size_bytes": 226985
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0008.json",
+          "sha256": "4b9537e62b5183166e810fe47de5741df4bc59662f5360727499f809320912f7",
+          "size_bytes": 227652
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0009.json",
+          "sha256": "e7af88ed09b8ca65d7c3977591b59854b20df075d7f116231f93da41086aba3e",
+          "size_bytes": 228828
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0010.json",
+          "sha256": "977284794748545f3851c3755fbdc54b1fbbe480d718a0b0d56a8de24bce129a",
+          "size_bytes": 225528
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0011.json",
+          "sha256": "fa48ba6c69bb665bc15a758572bc1a040df59f570924b3c8f11aa903515c7d36",
+          "size_bytes": 226573
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0012.json",
+          "sha256": "d18e5738cf1afda9d099e7c8a827988a84630a9d3f9556f95dcce4502b8a6c9f",
+          "size_bytes": 223973
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0013.json",
+          "sha256": "daacb9ab08daa0831f2ed56844eb0c5be0b312333c81da3a7d40971744cea1d5",
+          "size_bytes": 227257
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0014.json",
+          "sha256": "dca0e08f6911695acaf532bc50e5fbadd096c4314a89dda0cce13cdc2616501e",
+          "size_bytes": 226388
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0015.json",
+          "sha256": "19b368b1bd3b969d4e6f09cabe485745d26dd3a17e297ca01aba2f6534995c79",
+          "size_bytes": 225144
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0016.json",
+          "sha256": "876a134a9b3baa1aad0b12842703382a6c444f312d8cd76f2e0dac1dc1658149",
+          "size_bytes": 223283
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0017.json",
+          "sha256": "cf7dea16635cad96103374ceeb1a37c70038c9f3f4953fabe15b55d6cdf39207",
+          "size_bytes": 223234
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0018.json",
+          "sha256": "b76dafdcda50adb482e830cc02a175bc79fd18fdc3497c12a4932e2c7ff4f008",
+          "size_bytes": 221895
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0019.json",
+          "sha256": "7355b4da2daec46e9450a5ef21643d1291cf6984e51941a1182eb71fd73934ee",
+          "size_bytes": 220871
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0020.json",
+          "sha256": "8a706fc3e180c7deac47ed2b47ab67877701f9fb692f4260248aa547ee893384",
+          "size_bytes": 219977
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0021.json",
+          "sha256": "7c329cad0487b2e5cf2feaebce7adebfe04293f1999379a6277c212119175393",
+          "size_bytes": 219851
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0022.json",
+          "sha256": "300c063344b9e82d45f8f63449d630e45c1b79e60b429744532c7daceec5703d",
+          "size_bytes": 219602
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0023.json",
+          "sha256": "e1e1e2c5d3f16736faeb61c0d621cee00c53c894d404a6952dc37016f2becc55",
+          "size_bytes": 219168
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0024.json",
+          "sha256": "d412fbf08f4fa5e3495dc3544172f37833d0ef3505fc7feddf4fab0b211ab569",
+          "size_bytes": 220382
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0025.json",
+          "sha256": "1770867b76aabaa41e1c3a53456e5455c1f8abbe1132d9478ab03f63310a9416",
+          "size_bytes": 220798
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0026.json",
+          "sha256": "2e33b378f010331eda945acacdec67bab41011036a147f3cf5adbf6ac813eb7c",
+          "size_bytes": 219508
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0027.json",
+          "sha256": "d170c9f8f389a7ca1cfaf71a352d8b41aa51d9ddf66dfc28044bdb77897d8490",
+          "size_bytes": 220657
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0028.json",
+          "sha256": "13abfe15e134133aa1b234d3f74c8c62d7004dc60a6c2f84d9c32a2b457086f4",
+          "size_bytes": 220001
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0029.json",
+          "sha256": "508eb3c85bf7fbf701a6ea50ce08e2a796645143df5eef92b7fe4060eb063e18",
+          "size_bytes": 220688
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0030.json",
+          "sha256": "052a3020ed96e57755ee79aaa4a78118f24fa66bcc36713b704e6a21f960fc71",
+          "size_bytes": 218548
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0031.json",
+          "sha256": "aa5f7b552d30a3ed2fe03381a8aeda26718dd256a09f3049e10c3197e663b5f8",
+          "size_bytes": 221299
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0032.json",
+          "sha256": "034696d3be67f4ca8e60f6d80052340728e83c3272f77f0e4bc3d9881d0c83f3",
+          "size_bytes": 220982
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0033.json",
+          "sha256": "d93c23dba64fe2af90c7f6a369068059f2b5e46c04b57a0022756017fa7d3b3b",
+          "size_bytes": 221041
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0034.json",
+          "sha256": "69ffbdb91314407004de882bd33c157f66fdb522d15445d86986dfa16f678e18",
+          "size_bytes": 220825
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0035.json",
+          "sha256": "4346115c28f95c6b775f3ce75ed01c45834c790e648fa79fdce52207940d5c52",
+          "size_bytes": 220945
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0036.json",
+          "sha256": "f9f31c5e20d28286081e1c23d6fe91b4f82e235abc4f6381fce0643d13f93e4b",
+          "size_bytes": 220719
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0037.json",
+          "sha256": "28c9b828c077cc256b44797af6d24c2f033f42f8a6530de421b185f1d40c5cfb",
+          "size_bytes": 220792
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0038.json",
+          "sha256": "c7e29c9c1e49b55210301b7ce4540690811959c103cad59973f63af6e804ad01",
+          "size_bytes": 220732
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0039.json",
+          "sha256": "b229aa70f26d855dca43c80fb2da798c3e0963ec3215adcdc17311ed4e1b5306",
+          "size_bytes": 220963
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0040.json",
+          "sha256": "35dbbfc6ebc3b43108f8b2139ca23f764cb50c01379c49c653092ed401f25e45",
+          "size_bytes": 219900
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0041.json",
+          "sha256": "64a3fab42a5dff871e5a0e2242295ca49dfbddd9acae483e9676eda6c0c1cd91",
+          "size_bytes": 220106
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0042.json",
+          "sha256": "6727496cf253268a64d0d193de8941aa593f0778e1b3576f6e93522f80bff00a",
+          "size_bytes": 220510
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0043.json",
+          "sha256": "b558443d6153b640997ef27b46c399be7b46b169f388e5482cd9c2d0c425cb17",
+          "size_bytes": 220485
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0044.json",
+          "sha256": "0c19c34c974373bcba1a09e9f1a001766465352cb11125144052d9492d5be13c",
+          "size_bytes": 219803
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0045.json",
+          "sha256": "b3a1ca5885369fba13091acdda81962fe30d27c2dcda156aa0e16413cd263284",
+          "size_bytes": 220509
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0046.json",
+          "sha256": "cbb3c7a716a5e7143aa0ae909de819a2def5daf760b0ddbf8d6bae11380dc77a",
+          "size_bytes": 220410
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0047.json",
+          "sha256": "5b2d391e898da294d5b427093065e37c11d01f2c7b915615d2cb11cc5cf04006",
+          "size_bytes": 220358
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0048.json",
+          "sha256": "39f510d7cf09588f8a6d763895bbf04a1ab0e2e64ba40d5ae64d355cd75fdd51",
+          "size_bytes": 219546
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0049.json",
+          "sha256": "b7710e4717578e00b0b972842a5c812d3855b53bff136c411d6e765b00ce2761",
+          "size_bytes": 220636
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0050.json",
+          "sha256": "d35e229ab02a0afe7a590554a29d463499783d68d23f5111efb015b71d4c9e92",
+          "size_bytes": 220999
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0051.json",
+          "sha256": "d81ff72a547ef1930b873e62b19d5b4cbb5583e0b3dfe54c2e08105f6d1cc5ea",
+          "size_bytes": 220780
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0052.json",
+          "sha256": "9511be7a26859c677fdaf38aa769c070bf1b39cb782f0a17bb8a893004d3a05d",
+          "size_bytes": 219984
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0053.json",
+          "sha256": "00800f9c6b4cde24e79fc58d31855b7d2048b6ac2da44dfb7687c1e7bab30023",
+          "size_bytes": 220811
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0054.json",
+          "sha256": "ab5d5a5839bb3284f2d02d2b2c6d83f883346de22bc0f2b0df4fa297253c6683",
+          "size_bytes": 220728
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0055.json",
+          "sha256": "0f65c47f78fcbb42e63601385b8ad2777e4f8165a4c266dec0d445b242648467",
+          "size_bytes": 221074
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0056.json",
+          "sha256": "38f2a7e092359801a7c41c4bee5021db77fbfc6543c6a2a2d0f99323ec3b1239",
+          "size_bytes": 220574
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0057.json",
+          "sha256": "b6a7480273f1ad9a9a44407d46353eee937d55b6ba534abac5164dcbaba41e41",
+          "size_bytes": 220855
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0058.json",
+          "sha256": "556ee937fe444d8fba8c1312d12ff0d8ac9c3ccbe614705368d23df154578f4b",
+          "size_bytes": 220441
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0059.json",
+          "sha256": "887033fd71f0db43a689f829eba3f4eda43a7bbac5a279f574ea4ba5846c0984",
+          "size_bytes": 219718
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/month_0060.json",
+          "sha256": "a020708d3cbc7abe766326e77195862f612d88e1be887d1608971eeb51bf7c54",
+          "size_bytes": 219932
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/preheat_0000.json",
+          "sha256": "aaa869009773d87e4e3ae37dd243fe57714c1ddb79b4b549eb02bfd4f899e499",
+          "size_bytes": 157730
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/preheat_0001.json",
+          "sha256": "6cbaa4d794e8ad1754193640c5bf098842c4e770ec91066d6b80b56c2176c4e1",
+          "size_bytes": 220300
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/preheat_0002.json",
+          "sha256": "f65d2c205f3f540d721cca3833e7cce7610a1b1387fabd96271870ff7d78a7ca",
+          "size_bytes": 230929
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/preheat_0003.json",
+          "sha256": "601b7a4dae32757f392f16c6e4d134ed7d01aca33a6a6a2e3959727d059733e4",
+          "size_bytes": 227208
+        },
+        {
+          "kind": "stage_event_log",
+          "path": "calibgrid_2026_ls035/run_20260627_172358/stage_events.jsonl",
+          "sha256": "3d592d09a1817059d4a5648c5e6c2051e2c5e59dd9e94ea3091e9c3d23eb79d9",
+          "size_bytes": 484217
+        }
+      ],
+      "formal_records": 60,
+      "preheat_records": 4,
+      "results": {
+        "accounting": {
+          "cash_conservation_ok_records": 60,
+          "error_count": 0,
+          "formal_records_checked": 60,
+          "invariant_ok_records": 60,
+          "max_abs_cash_drift": 0.6217132620513439,
+          "max_abs_department_flow_residual": 1.0477378964424133e-09,
+          "max_abs_exp_vs_income": 4.94765117764473e-10,
+          "max_abs_exp_vs_prod": 4.94765117764473e-10,
+          "max_abs_prod_vs_income": 2.9103830456733704e-11,
+          "max_relative_cash_drift": 2.2018077551503003e-08,
+          "warning_count": 0
+        },
+        "calibration_moments": {
+          "cons_rel_volatility": 1.1204516118985572,
+          "firm_revenue_skew": 3.1717415343175843,
+          "income_gini": 0.41951602925510395,
+          "infl_persistence": -0.2892020275495794,
+          "infl_persistence_lf": 0.4357201679661116,
+          "inv_rel_volatility": 0.7810539123687049,
+          "labor_share": 0.31112154283368887,
+          "mpc": 0.17110026932365416,
+          "output_persistence": 0.5171276814997325,
+          "u_mean": 0.12959039548022597,
+          "u_volatility": 2.7723676534305564,
+          "wealth_gini": 0.7095859537317049
+        },
+        "regularities": {
+          "okun": {
+            "lag": 0,
+            "paired_observations": 47,
+            "r": -0.2964624658655661
+          },
+          "phillips": {
+            "lag": 1,
+            "paired_observations": 47,
+            "r": -0.3206089050943422
+          }
+        }
+      },
+      "run_id": "20260627_172358",
+      "seed": 2026,
+      "seed_source": "historical_directory_label",
+      "stage_event_logs": 1
+    },
+    {
+      "artifact_prefix": "calibgrid_7777_ls035/run_20260627_173738",
+      "artifacts": [
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0001.json",
+          "sha256": "b967f196fc04ce3ab3b3ad53ea646ff32dba1c6f5dbab96046f261bc29eee568",
+          "size_bytes": 227342
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0002.json",
+          "sha256": "059de79e8e72fbd631f5ef1b76458aab19002cb3796aa62605f3b4f3d6c0c5ae",
+          "size_bytes": 228280
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0003.json",
+          "sha256": "c18fb96a0b3621bae9b45d3a16ee62dbdb8ff9e125df4f0f5a2c74075fcd61e1",
+          "size_bytes": 227152
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0004.json",
+          "sha256": "2d0aadfa5aadadb15704ce5487c44659ec9507820c07ad5e93cadd3796308d45",
+          "size_bytes": 228953
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0005.json",
+          "sha256": "757a690b68f3d0d516f2e81e31f61add8e857337c999df2bdd3166a46d440621",
+          "size_bytes": 226629
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0006.json",
+          "sha256": "1a3d4de92976cea81ac405a741f4d2d4e371a64c863f022243c61871ff0fd042",
+          "size_bytes": 226658
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0007.json",
+          "sha256": "571cb3718ea222564aa68dd1a062db47338d748085648c7a804f00738eaeb4ff",
+          "size_bytes": 226041
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0008.json",
+          "sha256": "74b544d6f6967b95a7354f6f094ebdb3ed368efc09e07a9abeadfeb1fbcb560a",
+          "size_bytes": 225159
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0009.json",
+          "sha256": "102393189882d24c714e71c51e3972ce0372e5b317c535866e0a4b9ed40b2035",
+          "size_bytes": 224393
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0010.json",
+          "sha256": "f0963bcd049132e469292729865d9f1aa9327f67445caef51620b5dde0ca1125",
+          "size_bytes": 224691
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0011.json",
+          "sha256": "0210624bb72ec25fde5e50865b30cb5e871a7e62575a7c4faf64ff5dab3af3bf",
+          "size_bytes": 223762
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0012.json",
+          "sha256": "629e4177ffcf0df13c3ee3c739581e843e2d918855fb95d7d36d1adab91709ee",
+          "size_bytes": 223725
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0013.json",
+          "sha256": "1dda2c8716d13bd4ce113e8ac0cd6b844245578bf3b351b91dbf40020dec9474",
+          "size_bytes": 224271
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0014.json",
+          "sha256": "2ba00e07256db66a49a1a2681b787224a6c7a88337f1f4930f23c7e4fdc597e4",
+          "size_bytes": 225311
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0015.json",
+          "sha256": "a222aed97d0e78855ed54b1e7d3bd69e94ea962020a2bc3fdb2f9182ffac4d61",
+          "size_bytes": 224147
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0016.json",
+          "sha256": "2ebe8ff4389941b3409a6f840a12dade262d7c815df11c49ed4ce084560ff963",
+          "size_bytes": 224502
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0017.json",
+          "sha256": "96a02df372d339b1cb7af8a2adead34924bd87f7c9721a6f81abfd8f1d0728f4",
+          "size_bytes": 224092
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0018.json",
+          "sha256": "d5d5e8eccb8523e2b807ba1de92213f244a438b2a2752519de043ea63020a140",
+          "size_bytes": 223986
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0019.json",
+          "sha256": "9e37a31ae85ab5268d57e4a7dc44c24cae425e64415b267756a78e8347c12a86",
+          "size_bytes": 224397
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0020.json",
+          "sha256": "04928b60e0eb532160a7d799b78ff79af2e10f6ccbd187b39aade0bd16da4cb0",
+          "size_bytes": 224285
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0021.json",
+          "sha256": "c52fdbf28baacae8b87d506184157e1523613f01ccb9c74cc179afd958b8e8a2",
+          "size_bytes": 225467
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0022.json",
+          "sha256": "b93e8ad0afd1f82468de3d98570ecacc5fd6fcb7dc1c789760980c4453494edf",
+          "size_bytes": 222393
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0023.json",
+          "sha256": "19fc9e32e6e0faac74d7e28bc741148ed42aedd110c792b87a68ae44c774aa7f",
+          "size_bytes": 225521
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0024.json",
+          "sha256": "ef74ef3569255b48610c9b234958affbcd07e31ea57562b3465a9fee7e0e6fe1",
+          "size_bytes": 223823
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0025.json",
+          "sha256": "ff28833b4c91dc4ccaea90bb4a60a04f89e01f2a548a32e8483e080c6dbeb857",
+          "size_bytes": 223853
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0026.json",
+          "sha256": "0de012db5bcda9d9ba12bb52a8bbf072c3af34ae2f2327b85da0f74a87941d89",
+          "size_bytes": 224205
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0027.json",
+          "sha256": "2cb548c68e72b3ac814b73efb9fe58c59c0ef888bacbc5ac6811fd7d776d7f84",
+          "size_bytes": 224074
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0028.json",
+          "sha256": "1d69ee5028f7f86fa29b26da8ed4673fd6c71a05bdb4d38170a66cdc8416ff34",
+          "size_bytes": 223543
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0029.json",
+          "sha256": "9e75848dc0b903e1736c3cb83d3fe324f6ef0e2422c21d45064fcdaf3f1e2bb7",
+          "size_bytes": 221822
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0030.json",
+          "sha256": "7f9868a8a8ee50ce9138d1721fe2ecd9dead35d1021f5bddb443170381501878",
+          "size_bytes": 222095
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0031.json",
+          "sha256": "b5967e58591ef1f1c9cc12e2dbd9b2c9064321c41d3c18038803e87798e34453",
+          "size_bytes": 221929
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0032.json",
+          "sha256": "a30df32a5333140d9f316163dfb1d181a5ca3c0bc9275185b56c02c5785ae980",
+          "size_bytes": 222604
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0033.json",
+          "sha256": "3c18427d9b4174aa2461ed8ea34f996d3904233b078d10d102c30acbd81bbd19",
+          "size_bytes": 221649
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0034.json",
+          "sha256": "4ab9f4f60bb3a714ed7d79788c637710aac22ae4986952b8126954c98972052e",
+          "size_bytes": 223169
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0035.json",
+          "sha256": "25c7a711a9abd79e1d11443df37ab75c3df07b7abe85446ec60a31468b5c671e",
+          "size_bytes": 222902
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0036.json",
+          "sha256": "c069195609226237eb4c79135e256dcecb37def2ec00a11a91b49af90a382d88",
+          "size_bytes": 222861
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0037.json",
+          "sha256": "db67174198ccfa7051851b48e611e4ce60c540a753163ec456a6fe6b9ed3cb8f",
+          "size_bytes": 223390
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0038.json",
+          "sha256": "1c1de16e4ced699678b3763056dc997429bcd6833000e0dd36aeae6d1999a7f7",
+          "size_bytes": 222578
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0039.json",
+          "sha256": "9c098cf33d3cee807091efca748cbc9a5237cf98210a98234391abe51672dbc5",
+          "size_bytes": 223360
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0040.json",
+          "sha256": "18368df47d6d79ab486f7bd10c4795179816fd75d70a201e30313f424f0424b1",
+          "size_bytes": 222926
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0041.json",
+          "sha256": "bc3efd6fbea9a5fea3f28690d1415b0e3c30eb67954c4741aea6b3837634664c",
+          "size_bytes": 223355
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0042.json",
+          "sha256": "1015b0672cd8c96b5efd1b7efa938c2cd990358c377a8099331c17f53928d7eb",
+          "size_bytes": 222708
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0043.json",
+          "sha256": "2fd640e3f6fea283ee2b89294b5a7d50d7b7af18a70807df9c1bf4e896ce196b",
+          "size_bytes": 223315
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0044.json",
+          "sha256": "f5590da378550d9ad2a068b1f2cf446e3e8854910be4cb105d6efaf4d1530559",
+          "size_bytes": 223094
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0045.json",
+          "sha256": "9d27029e807cd2d3a559ece8f076d989a8b5f42244872fe149dca26f0bc79537",
+          "size_bytes": 222851
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0046.json",
+          "sha256": "cdfe9e3bda8976f32d2fc4f55722b1c424eac65efb7c5da29c1ace2edf087421",
+          "size_bytes": 222079
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0047.json",
+          "sha256": "cb801868acba2f9e1e5959a9f7fc220b0841efc5446ab2ab8f29c95be4c68208",
+          "size_bytes": 223386
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0048.json",
+          "sha256": "dd4ebca5374477b20ece5d92ab51809d1ee8ad80fe061d3ee96fc1fb9ecc7f36",
+          "size_bytes": 222119
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0049.json",
+          "sha256": "f85b317b64a3e6adbc3ca7247a1632c623e9645aaf7fbf2298f3880b2ea47164",
+          "size_bytes": 223111
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0050.json",
+          "sha256": "3ff772d7337530c96d337f7cdd5fab329fa19a78e69593ac0cb219bd252c8313",
+          "size_bytes": 222259
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0051.json",
+          "sha256": "bffff8a3c934346aa7820209a314abc24e2210327ac52d9408beb23eef7bd390",
+          "size_bytes": 222744
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0052.json",
+          "sha256": "5423f4e95798cea4e1cb4cfb5fb13f7388777f8c4024de2473ddb16246c131e5",
+          "size_bytes": 221790
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0053.json",
+          "sha256": "8d5bf69efe90c11547f1a4a69678f0ee1a4d0fd9791a47cd0101c2149e1440b9",
+          "size_bytes": 222963
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0054.json",
+          "sha256": "e02d8a286c4ed4298e6103fae2f3345939d8cc4b2e8a7ff3d3dfee092b00a5b9",
+          "size_bytes": 222147
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0055.json",
+          "sha256": "823fe1125fcbd7b614c3cf307a659ffdaebdd3ad714ba01f7d31dffb943f5f4e",
+          "size_bytes": 223095
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0056.json",
+          "sha256": "41c4867428d275fc857c9bd02d321572d4b2f4598185b7f3a093e3e0c0078369",
+          "size_bytes": 222189
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0057.json",
+          "sha256": "f6ef5e4c8011dfa499bdefabefbc0133618d1dc342773492b76d479983514cbe",
+          "size_bytes": 222986
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0058.json",
+          "sha256": "f0272550d04f66a74b5f7ae4a184f842a947b5e7dd9256e24b6775da20d6e495",
+          "size_bytes": 222073
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0059.json",
+          "sha256": "2420c67f00496b1e3a7d892f309a2cb108995d3d6a06502366ff96e120961b48",
+          "size_bytes": 223207
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/month_0060.json",
+          "sha256": "3363eca9292a11c5f96ffbeff4fb8e4046a9ea4ec04468346e342bd0cdeff76d",
+          "size_bytes": 222407
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/preheat_0000.json",
+          "sha256": "a429e7e30da739d84f5949313b6f715b2ed18061b4a48cc87224086effe97375",
+          "size_bytes": 157808
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/preheat_0001.json",
+          "sha256": "04ba53ac4fa3bc6f8414e170229db00a9c34fda27ae35192ea23efc9e190d376",
+          "size_bytes": 221221
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/preheat_0002.json",
+          "sha256": "8d7fd8aea6b9b62cf5dc1db2de2fed90ba19dc82b032aaf864ef2b32459dd43f",
+          "size_bytes": 230933
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/preheat_0003.json",
+          "sha256": "b6a5ed2167ad4efd8ee33ed6e28c080abb8619cff81fa8ef66ab79c0ae1d6fbd",
+          "size_bytes": 227911
+        },
+        {
+          "kind": "stage_event_log",
+          "path": "calibgrid_7777_ls035/run_20260627_173738/stage_events.jsonl",
+          "sha256": "732647ba397fd14fd07da045b3d784338ff29f2bcd86c0c06e3d8de9a900c86c",
+          "size_bytes": 484156
+        }
+      ],
+      "formal_records": 60,
+      "preheat_records": 4,
+      "results": {
+        "accounting": {
+          "cash_conservation_ok_records": 60,
+          "error_count": 0,
+          "formal_records_checked": 60,
+          "invariant_ok_records": 60,
+          "max_abs_cash_drift": 0.7123904265463352,
+          "max_abs_department_flow_residual": 1.9208528101444244e-09,
+          "max_abs_exp_vs_income": 2.0372681319713593e-10,
+          "max_abs_exp_vs_prod": 2.0372681319713593e-10,
+          "max_abs_prod_vs_income": 2.9103830456733704e-11,
+          "max_relative_cash_drift": 2.5229429303037854e-08,
+          "warning_count": 0
+        },
+        "calibration_moments": {
+          "cons_rel_volatility": 1.0680023733977146,
+          "firm_revenue_skew": 3.1327146444909855,
+          "income_gini": 0.3964769246560929,
+          "infl_persistence": 0.0316562048481356,
+          "infl_persistence_lf": 0.7701635112627055,
+          "inv_rel_volatility": 1.2328072698115,
+          "labor_share": 0.2965385691606259,
+          "mpc": 0.1327710252402963,
+          "output_persistence": 0.8990776567727108,
+          "u_mean": 0.12182203389830508,
+          "u_volatility": 2.5895433218762993,
+          "wealth_gini": 0.7153639407763839
+        },
+        "regularities": {
+          "okun": {
+            "lag": 1,
+            "paired_observations": 46,
+            "r": -0.41498712675767674
+          },
+          "phillips": {
+            "lag": 2,
+            "paired_observations": 46,
+            "r": -0.22104979479101
+          }
+        }
+      },
+      "run_id": "20260627_173738",
+      "seed": 7777,
+      "seed_source": "historical_directory_label",
+      "stage_event_logs": 1
+    },
+    {
+      "artifact_prefix": "calibgrid_31337_ls035/run_20260627_174934",
+      "artifacts": [
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0001.json",
+          "sha256": "a14092c98961ca023f146955d8eba69352b6704f9377b8bbd0d05c4f56be5d32",
+          "size_bytes": 229402
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0002.json",
+          "sha256": "2a4859a9784ed84011dab50e33b0aab9815a1e2a0b97cc9fa992d420557d876c",
+          "size_bytes": 229488
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0003.json",
+          "sha256": "9227e8b50c8621cc19d986748a32713f461b8b1e13a151c594a24c724fb6c7c5",
+          "size_bytes": 231377
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0004.json",
+          "sha256": "a37157913045266bbcc840aab363fdef80a6338092031a0b4ddd3bcdb229fd71",
+          "size_bytes": 228635
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0005.json",
+          "sha256": "8e235183f8fa93635fc17b36e75e3a83645ea91105af6a6b9e65ac055d33c6f7",
+          "size_bytes": 229237
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0006.json",
+          "sha256": "cbcd2f8925a2871090280892f0a15f0a64701c99711749692ee2e90d30d89563",
+          "size_bytes": 227220
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0007.json",
+          "sha256": "874b09ed7329c78622263537f295c483620dd52e728a95095a143464928eeccd",
+          "size_bytes": 228124
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0008.json",
+          "sha256": "07097128b1f5ef85394c526b17b7cf755ab0b9060abef5af9fd146444f15c233",
+          "size_bytes": 227528
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0009.json",
+          "sha256": "582517f26157aed4a2361fc65086a259d4c939278fcab19165caf636986c9654",
+          "size_bytes": 229506
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0010.json",
+          "sha256": "462c91d9decd2c4e1ac9adaf7dd4f5978a1da741cdfc4fec74e748634f0c4ac5",
+          "size_bytes": 227740
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0011.json",
+          "sha256": "cb37eda3a50b720c166da7d9e00be1564b7a13eb6f1165d35b8b97b447b265ef",
+          "size_bytes": 227144
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0012.json",
+          "sha256": "9cf2cf88689dec3c2da7ab51eeced90948e20fbe6ec5416f819c86be8bfea4f0",
+          "size_bytes": 225610
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0013.json",
+          "sha256": "91a4124a672b5120a31727076f73c5e97e512e9a9f145d1072c64ae21886f3a1",
+          "size_bytes": 225309
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0014.json",
+          "sha256": "15e559d25cb3af50058e029b12b96fc1f299ac61ea722af738905a83cd57a142",
+          "size_bytes": 225228
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0015.json",
+          "sha256": "a0b39dbb5c403a386af42c4a6f0001ed27a631699693add7e14ebd077ee28f62",
+          "size_bytes": 224629
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0016.json",
+          "sha256": "ac1ba756ac2a3bd06503bca3d09724071158e10d0404e91c4c158aaf30a05da7",
+          "size_bytes": 224003
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0017.json",
+          "sha256": "cc46d8992c8debff80d4884570976e28209eeb6e158809bdebdb817f4dbf96e8",
+          "size_bytes": 226046
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0018.json",
+          "sha256": "3e9097d4257743fe2ae78192eba42e53ed14fb86ac8f14f81d5784834bbddc4b",
+          "size_bytes": 224547
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0019.json",
+          "sha256": "fa824e278431f18069c43b07beb1f1ad4e2277118a440e30739959cea020e4b0",
+          "size_bytes": 225291
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0020.json",
+          "sha256": "e462d8c7584be5ad747c3eae2f83a21c10fe833557abc1e2b730f613300ec66e",
+          "size_bytes": 224455
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0021.json",
+          "sha256": "5725dcd0b4ce94031e5b65f8c689df45ab6e0dc4de538c7da72d8dda0e420b7e",
+          "size_bytes": 223947
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0022.json",
+          "sha256": "da4e5251508b0dd2e6f1ccc66f27a338b07e9e30489796f306135624234b37a8",
+          "size_bytes": 223773
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0023.json",
+          "sha256": "3d25457d135cbf78d8f34a843506e1f2f9cd04a0989c31c2faf55e3ad3c10688",
+          "size_bytes": 224105
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0024.json",
+          "sha256": "374778e7e7337cb514a856ebd2a5c0c38caa4daff53c6cb1ef8294b7124cdb8e",
+          "size_bytes": 223845
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0025.json",
+          "sha256": "6a69deebe15c90a32d87a1ad1767223f45b2a1aaea223f0a90dd5804a9d679ce",
+          "size_bytes": 223387
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0026.json",
+          "sha256": "0f33d7c51e90c53d031289b6953d0e8cb9ea4e200eabf74ce53c40c7e8fcc51d",
+          "size_bytes": 223174
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0027.json",
+          "sha256": "583c95f47482de294d13cb08e257661ee05f313ca0399fbbc64ba360c570cc2e",
+          "size_bytes": 222990
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0028.json",
+          "sha256": "d858db2d4bcb344a0bbe035e19a0bb69702a7d449cd16302aa5940e241816bc5",
+          "size_bytes": 223838
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0029.json",
+          "sha256": "0116de6991054e59bd5e781fc78a1e2316611d780e1a3c7e6826ab652a7103c8",
+          "size_bytes": 222222
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0030.json",
+          "sha256": "ee9804bb21bdb05cee3c592cf6d19bf77b49fd1ef7abdf5ad8bc405879b972bd",
+          "size_bytes": 223315
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0031.json",
+          "sha256": "e51142a4675286b88ff60eb377fe3e354b3a63e28e525956e4fe46f70f4a0561",
+          "size_bytes": 222656
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0032.json",
+          "sha256": "804f6536ecc32d5a619152adc187a5e735ceaa4c4442410dce0934f8d3531afc",
+          "size_bytes": 222254
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0033.json",
+          "sha256": "e06d060a37d4a4cc2f4eee4d80ca3be47fe72040c2d0ed2eb5456ef8dc3dbe9f",
+          "size_bytes": 221568
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0034.json",
+          "sha256": "6b56d18f9d97acf326f1b839bca4941112df9782117a812a9effe3f021e1c3b2",
+          "size_bytes": 222282
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0035.json",
+          "sha256": "596da53a5da90d1dcb56ed222a8690bf2471c82191164e1777755bd511c0aaa3",
+          "size_bytes": 221999
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0036.json",
+          "sha256": "9128a534d23a07703665a2283a89ab4dee38b3c3dd2534c3c4fa830a66ac36e8",
+          "size_bytes": 221489
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0037.json",
+          "sha256": "7027324ed0431d5da419ad888e66e934f731f9c3343ca49538329380f3c72749",
+          "size_bytes": 220830
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0038.json",
+          "sha256": "360de5df7232d17e31cc173a62e051536ca45ab2917c6020540423246caaa989",
+          "size_bytes": 222535
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0039.json",
+          "sha256": "1483532a809ce492bfa9c6da2b58596f7fc12ded93ab1832124969144164f4be",
+          "size_bytes": 222377
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0040.json",
+          "sha256": "f6e35a277aac00a3727108aaaceb051d393f4c5dd7fe7bd0b8de652b528ab207",
+          "size_bytes": 221295
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0041.json",
+          "sha256": "c8a0caf6c50462a36a851dde10ec4c0082cadd2bcbc8ac197854e4e079392eb0",
+          "size_bytes": 220672
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0042.json",
+          "sha256": "e03ac6ccc120e92dbc9ae540261f9aaa9a52cd3fb8808ba0b39668e326e036ee",
+          "size_bytes": 220806
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0043.json",
+          "sha256": "29fb05099716fc9de8ad7c72ab1334302e80e18c9c801dc0be1093e3c3b3ab88",
+          "size_bytes": 221822
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0044.json",
+          "sha256": "d91a17518039742b5526556e27bb62c11aa171e23f1aa03144c42122715ae11a",
+          "size_bytes": 221583
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0045.json",
+          "sha256": "23b381fb5befe7214aa13795a557e5519c9ae08ebbdf05f24cce5af162ec69f9",
+          "size_bytes": 221498
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0046.json",
+          "sha256": "f3e6a738d1eec59037ec71c6df9ad31db24c0e24a5f8f0dc2bb9f3708e6f3319",
+          "size_bytes": 221804
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0047.json",
+          "sha256": "6626dde929598b06547553e80cbd3e57a454953f5557434bb20614522e009f29",
+          "size_bytes": 221048
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0048.json",
+          "sha256": "bcd27c00a6de0d0984bfd69992eb7fbb579db4282a0f3544d27bf143d22adf69",
+          "size_bytes": 221554
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0049.json",
+          "sha256": "ec01630db336e22f09f9f864be32d6fcd7bd12aee6d61878050a7fdc4b7f0672",
+          "size_bytes": 221901
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0050.json",
+          "sha256": "d95e643cd03278b7bd0c2016c72bf7a75abc222f273ccdf5b12c106678907d6b",
+          "size_bytes": 220704
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0051.json",
+          "sha256": "8fa8f13af2a41e2fa17f47764e8360af5319ad6a343b019df49e84eeccbe0216",
+          "size_bytes": 221532
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0052.json",
+          "sha256": "1c21f14e985f4d1782a1e323dbdaffef34b69a25c5b5640ce32f8469ab7b7304",
+          "size_bytes": 221928
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0053.json",
+          "sha256": "a01e2b235ba73761c8389d761e29ef3be97859009e3b309e7db8bf4ccc9e518d",
+          "size_bytes": 221455
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0054.json",
+          "sha256": "1e9e7fc5c8a61dbefaa232556ad5bd78dc6a96a8dfda30528d65eb02a430710b",
+          "size_bytes": 221594
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0055.json",
+          "sha256": "3cea5a83b191efe4a2a1c305e37d99da2aad9731d3336f37555ad48fbd661332",
+          "size_bytes": 221577
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0056.json",
+          "sha256": "5a8941a5d7029a4d560638b2aa45ac44e1df84619c3974a442f9e8be7c8551f9",
+          "size_bytes": 221253
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0057.json",
+          "sha256": "345b81650ee09197bc279cb2ef8724e5490f21c014bd140641cd220f20abc194",
+          "size_bytes": 221597
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0058.json",
+          "sha256": "13d3453bd1dc0e2d824d7a449f526226655152e4cb84988cdf11c1147f360fd1",
+          "size_bytes": 222033
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0059.json",
+          "sha256": "49ebeb1c8eea696e2475d450bad0d8616f43113b6e63bb47c7ff45da0ce70be2",
+          "size_bytes": 222496
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/month_0060.json",
+          "sha256": "dd108a45c97d6c9a5440fdb92e6bf4d6edede3e96410d45d04731defad769f81",
+          "size_bytes": 222210
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/preheat_0000.json",
+          "sha256": "5c95b6c42844e53e88aa020da9acf219676f6df9a4fb78bf92f603032d62ed24",
+          "size_bytes": 158026
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/preheat_0001.json",
+          "sha256": "d150cfec47bc44201b263c18797efff6acb611279b65708aeebf4c87afd32f05",
+          "size_bytes": 218467
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/preheat_0002.json",
+          "sha256": "e8405e2f091be0b4eeca90e28f732e43ed09f5e1de651f36088c920d0d170803",
+          "size_bytes": 229587
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/preheat_0003.json",
+          "sha256": "e819effcd89a2f0b9bc04d492d2456d7e57bc19f12c288957c7a063757d5618a",
+          "size_bytes": 227222
+        },
+        {
+          "kind": "stage_event_log",
+          "path": "calibgrid_31337_ls035/run_20260627_174934/stage_events.jsonl",
+          "sha256": "c235edcd9836816320f2788cb1fd21c6147d62ee3092dc8e776928077d3df1dd",
+          "size_bytes": 484152
+        }
+      ],
+      "formal_records": 60,
+      "preheat_records": 4,
+      "results": {
+        "accounting": {
+          "cash_conservation_ok_records": 60,
+          "error_count": 0,
+          "formal_records_checked": 60,
+          "invariant_ok_records": 60,
+          "max_abs_cash_drift": 0.866063192486763,
+          "max_abs_department_flow_residual": 1.3969838619232178e-09,
+          "max_abs_exp_vs_income": 2.9103830456733704e-10,
+          "max_abs_exp_vs_prod": 2.9103830456733704e-10,
+          "max_abs_prod_vs_income": 2.9103830456733704e-11,
+          "max_relative_cash_drift": 3.0671777352535394e-08,
+          "warning_count": 0
+        },
+        "calibration_moments": {
+          "cons_rel_volatility": 0.6318382503204538,
+          "firm_revenue_skew": 3.0862099541146333,
+          "income_gini": 0.41892238529914894,
+          "infl_persistence": -0.19316571998977966,
+          "infl_persistence_lf": 0.4539466495218485,
+          "inv_rel_volatility": 1.7398855559454642,
+          "labor_share": 0.2581084530588447,
+          "mpc": 0.17437376929588985,
+          "output_persistence": -0.036543598793687196,
+          "u_mean": 0.12146892655367232,
+          "u_volatility": 3.098889105630226,
+          "wealth_gini": 0.7267672560762073
+        },
+        "regularities": {
+          "okun": {
+            "lag": 1,
+            "paired_observations": 46,
+            "r": -0.21362398008945394
+          },
+          "phillips": {
+            "lag": 0,
+            "paired_observations": 48,
+            "r": -0.36775766153956724
+          }
+        }
+      },
+      "run_id": "20260627_174934",
+      "seed": 31337,
+      "seed_source": "historical_directory_label",
+      "stage_event_logs": 1
+    },
+    {
+      "artifact_prefix": "calibgrid_90210_ls035/run_20260627_180036",
+      "artifacts": [
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0001.json",
+          "sha256": "2487c2ffafc3711a607bd63dd500ce59da6da7df1bcc14b863e4fb472241bfb2",
+          "size_bytes": 226829
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0002.json",
+          "sha256": "c230feac6a2ac338ab51a52a47b445d00a00cdeaaab392a3dac9ed6a5a4778f4",
+          "size_bytes": 228304
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0003.json",
+          "sha256": "e8d3df34d8848e466da7e83d746c9ae17dd8e18cf3d7ba70e63f72c55ea35f23",
+          "size_bytes": 227820
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0004.json",
+          "sha256": "e77760198483ed8dd8d6bdee851e8950c4807e54ca00cb697af124cfa7d571ef",
+          "size_bytes": 229086
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0005.json",
+          "sha256": "6206b41071612794426b7255474b2004d8074a26d67d72327fef9a4ffb5df523",
+          "size_bytes": 228538
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0006.json",
+          "sha256": "a0f7bcbf0de3d752eb0e2116f40f97493621ef05ed8661bdc8c84059d7901a7e",
+          "size_bytes": 226541
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0007.json",
+          "sha256": "46e22bffcfb73994249a46b76099bb8075c234684464e00f616b6e1bce0d9903",
+          "size_bytes": 227488
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0008.json",
+          "sha256": "c4820b8f0ee986f2634e44d9bb87523f73b530780fe31ec00102e2b95b09a680",
+          "size_bytes": 225703
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0009.json",
+          "sha256": "fbdeb3860c498ae9cd1b6c869a3a35a0716147d28a9a6fe80d7ff411177e31f5",
+          "size_bytes": 226112
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0010.json",
+          "sha256": "a6459a22a5429dc35523ec88518f69573a840bdf9ef2f15bf57e764257a96849",
+          "size_bytes": 224975
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0011.json",
+          "sha256": "adcd65d74c715220a1de04a8b6ac75a416ccea8a2e2855fa936e16b4c559106c",
+          "size_bytes": 225092
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0012.json",
+          "sha256": "03de1eddd658f3cb021c7f6f3bbb3a176ed0e223bbec0fb6e5d9037ccd48aa95",
+          "size_bytes": 223591
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0013.json",
+          "sha256": "c42b55a22daeac0d4c0367b02e5ef29d79b98d1d756cb2fd3d180204b13d2bc8",
+          "size_bytes": 223162
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0014.json",
+          "sha256": "059b0c6657b173781c588a9f4e33785ddf221af5fda46232622851a270e75cb2",
+          "size_bytes": 224728
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0015.json",
+          "sha256": "07526f48e657aa317f1a57b28d522254c05b077186f62ed9d019e69036d212a0",
+          "size_bytes": 224837
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0016.json",
+          "sha256": "96b5a6e5e160f4b58b5c39ed98eb6d00d6aa95c5c8c4284054a86181b2af410c",
+          "size_bytes": 224010
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0017.json",
+          "sha256": "7b766425643c473e01e2036828bbffe0417a1e8d1c396ee33b2fa8f793d46f9d",
+          "size_bytes": 223076
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0018.json",
+          "sha256": "7125099780f6bc6075150cbdacfd214b1eca7c1965df61a0d7f47fa1c48df04d",
+          "size_bytes": 221778
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0019.json",
+          "sha256": "6dd584c5e91e6c4e1298aef301e44e74cb37fc297f987e0bbd7568a3b74786e2",
+          "size_bytes": 223370
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0020.json",
+          "sha256": "7f2f2ee09c9d70a667c781e312af6688b762e8d2bb62b5dade11e36c21e57791",
+          "size_bytes": 224148
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0021.json",
+          "sha256": "0041a024bd9da1ebf32ef6d1fc89cd21d52bc9d7a4d12ffaed8e6219060905da",
+          "size_bytes": 222606
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0022.json",
+          "sha256": "d5f659e633bf21c33c21266a597aa6609b06509b9555fd0a51ebcb75f44dd04e",
+          "size_bytes": 223976
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0023.json",
+          "sha256": "1d709aaa68ed9a56bb6de15cfe328d870cad8fbc5612847eee3aa5114074141b",
+          "size_bytes": 224378
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0024.json",
+          "sha256": "4e19cea3f9ad98109f693017d06df621d4e5434b0a98a3f03160a1f6a90ff50a",
+          "size_bytes": 222555
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0025.json",
+          "sha256": "2e0e119c3294dbbc1a9ad7a99e5a606003b6d0ab284d84bdf3dfbc5c07a7c036",
+          "size_bytes": 222450
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0026.json",
+          "sha256": "4593c4140f9bd5248d1d02994b2a33bc48002f29fedf4e3c2a7003dcb51c2220",
+          "size_bytes": 222351
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0027.json",
+          "sha256": "228d6141ddfaf410fb279ead36f1f0940d4b1fc3eea829cdc02bae51d842db46",
+          "size_bytes": 223653
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0028.json",
+          "sha256": "8c04e7d59bb68941b243454be7834c3f479a8cac2270f0faaaa1fc1a2d9e6003",
+          "size_bytes": 222970
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0029.json",
+          "sha256": "eaff54fe03150d739fd7ef453a4e8e80ab31cadf7b41241969b9483606c7e005",
+          "size_bytes": 223740
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0030.json",
+          "sha256": "a9eebc20422387a601cdf05f8a6cab0215afcdf759a6b3822a7baad1ee901dc2",
+          "size_bytes": 222924
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0031.json",
+          "sha256": "edbb01bf967aca47984c6efe22c71705ab92e93adbbd6246dd34728d6f53f8ea",
+          "size_bytes": 223538
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0032.json",
+          "sha256": "e31f8ebc40fabdf134747d5c71632fb7f4ac9dc5a4f1e12d4e52e33efcec6029",
+          "size_bytes": 222364
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0033.json",
+          "sha256": "de24fbc3141fe02a4b4cac3387cbff9daeec734c5ac5362fa1e5f3674d446bdc",
+          "size_bytes": 223409
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0034.json",
+          "sha256": "86ecbc0554604a6391e502cf9b1734666f3ac4c6238b29d995fb6027cc8c4cd0",
+          "size_bytes": 222855
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0035.json",
+          "sha256": "1e8d946259f567500ce70aa845bf6cb81fabc149d862f8506547cbda313cd648",
+          "size_bytes": 223326
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0036.json",
+          "sha256": "6c00f8cbe95d647605bed920015d838b9e71897943293bd662177d5fef0a7c58",
+          "size_bytes": 222570
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0037.json",
+          "sha256": "d4d6a2c4950f57b012733ce35a21b5f7225320dae804823cd5d5da0f81368500",
+          "size_bytes": 223564
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0038.json",
+          "sha256": "5f4d5b46e241c80f94e7dc09e297ad025cdeb93386a8cb56d87ab29d784cd52b",
+          "size_bytes": 222330
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0039.json",
+          "sha256": "0d6ef8bd404f5c38c8b7c365b0da7c667ee55c55f1d9c75110c5e7c58b11e6a7",
+          "size_bytes": 223189
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0040.json",
+          "sha256": "235d147e4837c113e2bdcc5844286f9b2b4536cee2fadea94c3a9a6539752793",
+          "size_bytes": 223674
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0041.json",
+          "sha256": "6362955b1eea3bd14837a47a43f5b3dfa21e61935a98b0b3fdd0d15781d8a21e",
+          "size_bytes": 224227
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0042.json",
+          "sha256": "3ae9fde5e400388cb131cd841bc84bc8aff250d0c18b130ae734a51541e90d5c",
+          "size_bytes": 223440
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0043.json",
+          "sha256": "4c781f401fa050b5bbccd4942c19cfd568edccb119119ce0cba2829975e15dbc",
+          "size_bytes": 224002
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0044.json",
+          "sha256": "fe87c75aaeb7c1b2e65e5c94388b9a3d1dcf6d7fc348a6527aeaa64819471547",
+          "size_bytes": 223231
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0045.json",
+          "sha256": "6ef7c1d4cba0c4268ed1615aca67885fa243e3c016cd7c6d5eb4678cdda71d20",
+          "size_bytes": 223871
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0046.json",
+          "sha256": "34eb9d0332e2b7f6a3574d1e1538d07f0fe29f4e88411797154091bbb83e6126",
+          "size_bytes": 223140
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0047.json",
+          "sha256": "a87b6220234a919473680010238c97e24e991ce76a449211908c5ee209990755",
+          "size_bytes": 224282
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0048.json",
+          "sha256": "6a2ed3b9aa9ea6e9b88afe84d7a46cead6714c19476362b04bd41965c690a05a",
+          "size_bytes": 223556
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0049.json",
+          "sha256": "38335943fdaff4bea6574a04ca0ae0d2c78dab40eb4ce6a7a08691c50e93318a",
+          "size_bytes": 224408
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0050.json",
+          "sha256": "a3531fe0b32d26d66037f55f78516db29b388f4801f6f66be39cbd3f29092990",
+          "size_bytes": 223819
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0051.json",
+          "sha256": "d3288ff773bbaf18135e8ae37701c431ddc67c70d1f4a6956a6e3b4786e661b5",
+          "size_bytes": 224207
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0052.json",
+          "sha256": "2752a318ede9fec242af85b57607641c0852fbc9efd006bd2c120fa254369a94",
+          "size_bytes": 223389
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0053.json",
+          "sha256": "78a130619cdaf71eca83c23de325f1ed2a908346762117fd1f824f1d99cf326b",
+          "size_bytes": 224388
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0054.json",
+          "sha256": "16cd4e701238ccdec6c6d182c86e0237a12270e90d782a57c5f0ad3d4f8675bf",
+          "size_bytes": 223662
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0055.json",
+          "sha256": "ad0fe20d075f8eba04a4d24a31e54f5d4c8bb590a37dd805e591a45e18b14960",
+          "size_bytes": 224454
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0056.json",
+          "sha256": "1caba430c9e4ed0551e6bf56e8c4b886243e0245351ba8ef8eb0d8f88c9b9c5f",
+          "size_bytes": 223932
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0057.json",
+          "sha256": "f9762a2e0316ec3d06aedcfaea927630edd2df91e1475da84c43842c884f3ef1",
+          "size_bytes": 224209
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0058.json",
+          "sha256": "e30c272a85c19a0ce5fe021e44de3cf00b86f66a9643ca7e3fd6ac5b9a28603a",
+          "size_bytes": 223637
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0059.json",
+          "sha256": "688f815137575865d41acb9cea52c474ee952d9606cb9b0605bfed9904f2da6a",
+          "size_bytes": 224577
+        },
+        {
+          "kind": "monthly_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/month_0060.json",
+          "sha256": "070b78944416919fc3a91df5c26a54f23f4038aef9fc0d2d352ab84cd3b6f126",
+          "size_bytes": 223344
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/preheat_0000.json",
+          "sha256": "0a4ef4c1e347e69f30ea4dd5d5a20425a2db9fa52c33e2dd5fc27033af685623",
+          "size_bytes": 157736
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/preheat_0001.json",
+          "sha256": "b51798294da3f5f69d44a5546266d2d6aed4553ebb0db3004e7dbe02a68924b6",
+          "size_bytes": 219432
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/preheat_0002.json",
+          "sha256": "773ca7b887bd3f6abcca4a36054317e30d196848db6c7ce72769632a0e71e2b4",
+          "size_bytes": 232083
+        },
+        {
+          "kind": "preheat_snapshot",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/preheat_0003.json",
+          "sha256": "436af6e62a5db3256d329f036564c75464b04b143a387b50049c7bf74b34d2d3",
+          "size_bytes": 227837
+        },
+        {
+          "kind": "stage_event_log",
+          "path": "calibgrid_90210_ls035/run_20260627_180036/stage_events.jsonl",
+          "sha256": "afb21bbb730f527f4a7f9f54a624af98b01ef02bfc63f217c9040f2bb4d2398d",
+          "size_bytes": 484207
+        }
+      ],
+      "formal_records": 60,
+      "preheat_records": 4,
+      "results": {
+        "accounting": {
+          "cash_conservation_ok_records": 60,
+          "error_count": 0,
+          "formal_records_checked": 60,
+          "invariant_ok_records": 60,
+          "max_abs_cash_drift": 1.0151446126401424,
+          "max_abs_department_flow_residual": 2.153683453798294e-09,
+          "max_abs_exp_vs_income": 2.6193447411060333e-10,
+          "max_abs_exp_vs_prod": 2.6193447411060333e-10,
+          "max_abs_prod_vs_income": 2.9103830456733704e-11,
+          "max_relative_cash_drift": 3.5951488344380004e-08,
+          "warning_count": 0
+        },
+        "calibration_moments": {
+          "cons_rel_volatility": 0.9311721574240318,
+          "firm_revenue_skew": 3.2378252514790504,
+          "income_gini": 0.4433990787336136,
+          "infl_persistence": -0.31340816914841824,
+          "infl_persistence_lf": 0.5324777356317685,
+          "inv_rel_volatility": 0.9375075284421905,
+          "labor_share": 0.2983108305112315,
+          "mpc": 0.31301588122423507,
+          "output_persistence": 0.722079790257701,
+          "u_mean": 0.12323446327683617,
+          "u_volatility": 4.173302301962755,
+          "wealth_gini": 0.7216131805350041
+        },
+        "regularities": {
+          "okun": {
+            "lag": 0,
+            "paired_observations": 47,
+            "r": -0.11781029014936181
+          },
+          "phillips": {
+            "lag": 0,
+            "paired_observations": 48,
+            "r": -0.21932792050148991
+          }
+        }
+      },
+      "run_id": "20260627_180036",
+      "seed": 90210,
+      "seed_source": "historical_directory_label",
+      "stage_event_logs": 1
+    }
+  ],
+  "runtime_provenance": {
+    "runtime_commit": {
+      "reason": "run directories created on 2026-06-27 contain no embedded commit metadata",
+      "status": "unknown",
+      "value": null
+    },
+    "runtime_config": {
+      "reason": "run directories created on 2026-06-27 contain no embedded configuration metadata",
+      "status": "unknown",
+      "value": null
+    }
+  },
+  "schema_version": 1
+}
