@@ -2,7 +2,11 @@ import unittest
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
 
-from agenteconomy_v2.runtime.context import RuntimeContext
+from agenteconomy_v2.runtime.context import (
+    AggregateRuntimeContext,
+    FrozenMapping,
+    RuntimeContext,
+)
 
 
 class RuntimeContextTest(unittest.TestCase):
@@ -28,8 +32,6 @@ class RuntimeContextTest(unittest.TestCase):
                 "root_seed": 12345,
                 "month": 4,
                 "scope": ("policy", "household.consume", "entity", "h-1"),
-                "entity_counts": MappingProxyType({}),
-                "last_metrics": MappingProxyType({}),
             },
         )
         self.assertEqual(tuple(context), RuntimeContext.MAPPING_KEYS)
@@ -103,15 +105,26 @@ class RuntimeContextTest(unittest.TestCase):
             right.rng("choice").getrandbits(64),
         )
 
+    def make_aggregate_context(self, **overrides):
+        values = {
+            "run_id": "run-1",
+            "experiment_hash": "experiment-sha256",
+            "root_seed": 12345,
+            "month": 4,
+            "scope": ("policy", "household.consume", "entity", "h-1"),
+        }
+        values.update(overrides)
+        return AggregateRuntimeContext(**values)
+
     def test_aggregate_channel_defaults_to_empty_read_only_mappings(self):
-        context = self.make_context()
+        context = self.make_aggregate_context()
 
         self.assertEqual(dict(context.entity_counts), {})
         self.assertEqual(dict(context.last_metrics), {})
-        self.assertIsInstance(context.entity_counts, MappingProxyType)
-        self.assertIsInstance(context.last_metrics, MappingProxyType)
+        self.assertIsInstance(context.entity_counts, FrozenMapping)
+        self.assertIsInstance(context.last_metrics, FrozenMapping)
         self.assertEqual(
-            RuntimeContext.MAPPING_KEYS,
+            AggregateRuntimeContext.MAPPING_KEYS,
             (
                 "run_id",
                 "experiment_hash",
@@ -122,6 +135,10 @@ class RuntimeContextTest(unittest.TestCase):
                 "last_metrics",
             ),
         )
+        self.assertEqual(
+            RuntimeContext.MAPPING_KEYS,
+            ("run_id", "experiment_hash", "root_seed", "month", "scope"),
+        )
         self.assertEqual(context["entity_counts"], context.entity_counts)
         self.assertEqual(context["last_metrics"], context.last_metrics)
 
@@ -129,7 +146,9 @@ class RuntimeContextTest(unittest.TestCase):
         counts = {"household": 100, "firm": 12}
         metrics = {"gdp": 1234.5}
 
-        context = self.make_context(entity_counts=counts, last_metrics=metrics)
+        context = self.make_aggregate_context(
+            entity_counts=counts, last_metrics=metrics
+        )
 
         counts["household"] = 999
         metrics["gdp"] = 0.0
@@ -157,11 +176,11 @@ class RuntimeContextTest(unittest.TestCase):
         for field_name, value in cases:
             with self.subTest(field_name=field_name, value=value):
                 with self.assertRaises((TypeError, ValueError)):
-                    self.make_context(**{field_name: value})
+                    self.make_aggregate_context(**{field_name: value})
 
     def test_aggregate_channel_does_not_change_rng_streams(self):
         plain = self.make_context()
-        enriched = self.make_context(
+        enriched = self.make_aggregate_context(
             entity_counts={"household": 100},
             last_metrics={"gdp": 1234.5},
         )
@@ -172,9 +191,49 @@ class RuntimeContextTest(unittest.TestCase):
         )
 
     def test_last_metrics_accepts_integer_values_as_numbers(self):
-        context = self.make_context(last_metrics={"count": 7})
+        context = self.make_aggregate_context(last_metrics={"count": 7})
 
         self.assertEqual(dict(context.last_metrics), {"count": 7})
+
+    def test_base_context_object_shape_has_no_aggregate_fields(self):
+        """v2 replay bytes must survive reflection, not just iteration."""
+        import dataclasses
+
+        context = self.make_context()
+
+        self.assertEqual(
+            tuple(dataclasses.asdict(context)),
+            ("run_id", "experiment_hash", "root_seed", "month", "scope"),
+        )
+        self.assertNotIn("entity_counts", repr(context))
+        self.assertNotIn("last_metrics", repr(context))
+        self.assertFalse(hasattr(context, "entity_counts"))
+        self.assertFalse(hasattr(context, "last_metrics"))
+
+    def test_aggregate_context_supports_reflection_and_hashing(self):
+        """A v3 component may treat the context like any frozen dataclass."""
+        import dataclasses
+
+        context = self.make_aggregate_context(
+            entity_counts={"household": 2}, last_metrics={"gdp": 1.5}
+        )
+
+        as_dict = dataclasses.asdict(context)
+        self.assertEqual(as_dict["entity_counts"], {"household": 2})
+        self.assertEqual(as_dict["last_metrics"], {"gdp": 1.5})
+        self.assertIsInstance(hash(context), int)
+        self.assertIsInstance(hash(self.make_context()), int)
+
+    def test_aggregate_context_rng_matches_the_base_context(self):
+        base = self.make_context()
+        aggregate = self.make_aggregate_context(
+            entity_counts={"household": 3}, last_metrics={"gdp": 5.0}
+        )
+
+        self.assertEqual(
+            base.rng("stream").getrandbits(64),
+            aggregate.rng("stream").getrandbits(64),
+        )
 
     def test_rng_stream_requires_exact_nonempty_trimmed_string(self):
         for stream in ("", " choice", "choice ", 1, True):

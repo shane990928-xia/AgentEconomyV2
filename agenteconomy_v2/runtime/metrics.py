@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -13,6 +14,25 @@ from agenteconomy_v2.runtime.errors import (
 )
 
 MetricFactory = Callable[[Mapping[str, Any]], Metric]
+
+
+def deep_freeze(value: Any) -> Any:
+    """Recursively expose a value read-only.
+
+    A shallow ``MappingProxyType`` still shares nested containers with the
+    caller, so a component could mutate ``snapshot["ledger"]["cash"]`` and
+    change what later components see and what is eventually persisted.
+    """
+
+    if isinstance(value, Mapping):
+        return MappingProxyType(
+            {key: deep_freeze(item) for key, item in value.items()}
+        )
+    if type(value) in (list, tuple):
+        return tuple(deep_freeze(item) for item in value)
+    if type(value) in (set, frozenset):
+        return frozenset(value)
+    return value
 
 
 def _registration_id(value: Any, label: str) -> str:
@@ -78,31 +98,57 @@ class MetricsCollector:
     ) -> None:
         if not isinstance(registry, MetricRegistry):
             raise TypeError("registry must be a MetricRegistry")
-        bound: list[tuple[str, Metric]] = []
+        bound: list[tuple[str, MetricFactory, Mapping[str, Any]]] = []
+        probes: list[Metric] = []
         seen_objects: set[int] = set()
         for metric_id, config in declarations:
             factory = registry.resolve(metric_id)
+            # Validate the factory eagerly so a bad declaration fails at
+            # assembly rather than mid-step, then discard the probe instance.
             try:
-                metric = factory(config)
+                probe = factory(config)
             except (TypeError, ValueError) as exc:
                 raise RuntimeAssemblyError(
                     f"invalid metric {metric_id}: {exc}"
                 ) from exc
-            if not isinstance(metric, Metric):
+            if not isinstance(probe, Metric):
                 raise RuntimeAssemblyError(
                     f"metric {metric_id} factory must return a Metric"
                 )
-            if id(metric) in seen_objects:
+            if id(probe) in seen_objects:
                 raise RuntimeAssemblyError(
                     f"metric {metric_id} returned a shared metric instance"
                 )
-            seen_objects.add(id(metric))
-            bound.append((metric_id, metric))
+            seen_objects.add(id(probe))
+            probes.append(probe)
+            bound.append((metric_id, factory, config))
         self._bound = tuple(bound)
+        # Track the ids of every LIVE issued instance. A weakref finalizer drops
+        # an id once its object is collected, so a factory that recycles any
+        # still-reachable instance is caught -- including a pool that alternates
+        # rather than returning one singleton -- while genuinely fresh instances
+        # release their entry and keep the footprint proportional to live
+        # objects rather than to run length.
+        self._live_ids: set[int] = set()
+        for probe in probes:
+            self._register(probe)
+
+    def _register(self, component: Any) -> None:
+        marker = id(component)
+        self._live_ids.add(marker)
+        weakref.finalize(component, self._live_ids.discard, marker)
+
+    def _reject_reuse(self, metric_id: str, metric: Metric) -> None:
+        if id(metric) in self._live_ids:
+            raise RuntimeExecutionError(
+                f"metric {metric_id} factory must return a fresh instance "
+                "per collection"
+            )
+        self._register(metric)
 
     @property
     def metric_ids(self) -> tuple[str, ...]:
-        return tuple(metric_id for metric_id, _ in self._bound)
+        return tuple(metric_id for metric_id, _, _ in self._bound)
 
     def collect(
         self,
@@ -110,10 +156,20 @@ class MetricsCollector:
         previous_metrics: Mapping[str, float],
         context: Mapping[str, Any],
     ) -> MetricsResult:
-        frozen_snapshot = MappingProxyType(dict(snapshot))
-        frozen_previous = MappingProxyType(dict(previous_metrics))
+        frozen_snapshot = deep_freeze(snapshot)
+        frozen_previous = deep_freeze(previous_metrics)
         values: dict[str, float] = {}
-        for metric_id, metric in self._bound:
+        for metric_id, factory, config in self._bound:
+            # A fresh instance per month, so a metric that mutates self cannot
+            # make its output depend on how many months have already run.
+            metric = factory(config)
+            if not isinstance(metric, Metric):
+                raise RuntimeExecutionError(
+                    f"metric {metric_id} factory must return a Metric"
+                )
+            # Instantiating per call achieves nothing if the factory hands back
+            # an object it already gave out, so require a genuinely fresh one.
+            self._reject_reuse(metric_id, metric)
             value = metric.compute(frozen_snapshot, frozen_previous, context)
             if type(value) is bool or type(value) not in (int, float):
                 raise RuntimeExecutionError(

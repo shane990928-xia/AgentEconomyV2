@@ -1342,6 +1342,11 @@ class ExperimentSpecTest(unittest.TestCase):
         spec = ExperimentSpec.from_dict(integer_tolerance)
         self.assertEqual(spec.invariants[0].tolerance, 1)
 
+    def test_schema_v3_rejects_a_tolerance_that_cannot_be_a_float(self):
+        data = _valid_v3_data()
+        data["invariants"][0]["tolerance"] = 10 ** 5000
+        self.assert_invalid(data, r"\$\.invariants\[0\]\.tolerance")
+
     def test_schema_v3_invariant_order_is_semantic(self):
         data = _valid_v3_data()
         data["metrics"] = ["gdp", "unemployment", "gross_output"]

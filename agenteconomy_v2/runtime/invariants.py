@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -12,6 +13,7 @@ from agenteconomy_v2.runtime.errors import (
     RuntimeAssemblyError,
     RuntimeExecutionError,
 )
+from agenteconomy_v2.runtime.metrics import deep_freeze
 
 InvariantFactory = Callable[[Mapping[str, Any]], Invariant]
 
@@ -71,7 +73,8 @@ class BoundInvariant:
     invariant_id: str
     tolerance: float
     scale_reference: str
-    invariant: Invariant
+    factory: InvariantFactory
+    config: Mapping[str, Any]
 
 
 class InvariantChecker:
@@ -95,34 +98,57 @@ class InvariantChecker:
         if not math.isfinite(floor) or floor <= 0:
             raise ValueError("floor must be a positive finite number")
         bound: list[BoundInvariant] = []
+        probes: list[Invariant] = []
         seen_objects: set[int] = set()
         for invariant_id, tolerance, scale_reference, config in declarations:
+            # Validate the tolerance here, not only in the schema parser. A NaN
+            # limit makes `abs(residual) > limit` false for every residual, so a
+            # malformed declaration would silently disarm the fail-closed layer.
+            if type(tolerance) is bool or type(tolerance) not in (int, float):
+                raise TypeError(
+                    f"invariant {invariant_id} tolerance must be an exact number"
+                )
+            if not math.isfinite(tolerance) or tolerance <= 0:
+                raise ValueError(
+                    f"invariant {invariant_id} tolerance must be positive and finite"
+                )
             factory = registry.resolve(invariant_id)
             try:
-                invariant = factory(config)
+                probe = factory(config)
             except (TypeError, ValueError) as exc:
                 raise RuntimeAssemblyError(
                     f"invalid invariant {invariant_id}: {exc}"
                 ) from exc
-            if not isinstance(invariant, Invariant):
+            if not isinstance(probe, Invariant):
                 raise RuntimeAssemblyError(
                     f"invariant {invariant_id} factory must return an Invariant"
                 )
-            if id(invariant) in seen_objects:
+            if id(probe) in seen_objects:
                 raise RuntimeAssemblyError(
                     f"invariant {invariant_id} returned a shared invariant instance"
                 )
-            seen_objects.add(id(invariant))
+            seen_objects.add(id(probe))
+            probes.append(probe)
             bound.append(
                 BoundInvariant(
                     invariant_id=invariant_id,
                     tolerance=tolerance,
                     scale_reference=scale_reference,
-                    invariant=invariant,
+                    factory=factory,
+                    config=config,
                 )
             )
         self._bound = tuple(bound)
         self._floor = floor
+        # Live-instance id tracking; see the matching note in MetricsCollector.
+        self._live_ids: set[int] = set()
+        for probe in probes:
+            self._register(probe)
+
+    def _register(self, component: Any) -> None:
+        marker = id(component)
+        self._live_ids.add(marker)
+        weakref.finalize(component, self._live_ids.discard, marker)
 
     @property
     def invariant_ids(self) -> tuple[str, ...]:
@@ -134,17 +160,37 @@ class InvariantChecker:
         metrics: Mapping[str, float],
         context: Mapping[str, Any],
     ) -> None:
-        frozen_snapshot = MappingProxyType(dict(snapshot))
-        frozen_metrics = MappingProxyType(dict(metrics))
+        frozen_snapshot = deep_freeze(snapshot)
+        frozen_metrics = deep_freeze(metrics)
         for bound in self._bound:
             if bound.scale_reference not in frozen_metrics:
                 raise RuntimeExecutionError(
                     f"invariant {bound.invariant_id} scale reference is not a "
                     f"computed metric: {bound.scale_reference}"
                 )
-            residual = bound.invariant.residual(
-                frozen_snapshot, frozen_metrics, context
-            )
+            scale = frozen_metrics[bound.scale_reference]
+            if type(scale) is bool or type(scale) not in (int, float):
+                raise RuntimeExecutionError(
+                    f"invariant {bound.invariant_id} scale reference must be a "
+                    f"number: {bound.scale_reference}"
+                )
+            if not math.isfinite(scale):
+                raise RuntimeExecutionError(
+                    f"invariant {bound.invariant_id} scale reference must be "
+                    f"finite: {bound.scale_reference}"
+                )
+            invariant = bound.factory(bound.config)
+            if not isinstance(invariant, Invariant):
+                raise RuntimeExecutionError(
+                    f"invariant {bound.invariant_id} factory must return an Invariant"
+                )
+            if id(invariant) in self._live_ids:
+                raise RuntimeExecutionError(
+                    f"invariant {bound.invariant_id} factory must return a fresh "
+                    "instance per check"
+                )
+            self._register(invariant)
+            residual = invariant.residual(frozen_snapshot, frozen_metrics, context)
             if type(residual) is bool or type(residual) not in (int, float):
                 raise RuntimeExecutionError(
                     f"invariant {bound.invariant_id} must return a number"
@@ -153,7 +199,6 @@ class InvariantChecker:
                 raise RuntimeExecutionError(
                     f"invariant {bound.invariant_id} residual must be finite"
                 )
-            scale = frozen_metrics[bound.scale_reference]
             limit = bound.tolerance * max(abs(scale), self._floor)
             if abs(residual) > limit:
                 raise InvariantViolationError(

@@ -223,6 +223,133 @@ class MetricsCollectorTest(unittest.TestCase):
                 context=_context(),
             )
 
+    def test_metric_instances_are_not_reused_across_months(self):
+        """A metric that mutates self must not carry state between calls."""
+
+        class CountingMetric(Metric):
+            def __init__(self, config=None):
+                self.config = config
+                self.calls = 0
+
+            def compute(self, snapshot, previous_metrics, context):
+                self.calls += 1
+                return float(self.calls)
+
+        collector = MetricsCollector(
+            (("counting", MappingProxyType({})),),
+            _registry(counting=lambda config: CountingMetric(config)),
+        )
+
+        first = collector.collect(
+            snapshot={},
+            previous_metrics=MappingProxyType({}),
+            context=_context(month=1),
+        )
+        second = collector.collect(
+            snapshot={},
+            previous_metrics=MappingProxyType({}),
+            context=_context(month=2),
+        )
+
+        self.assertEqual(first.values["counting"], 1.0)
+        self.assertEqual(second.values["counting"], 1.0)
+
+    def test_singleton_metric_factory_is_rejected(self):
+        """Instantiating per call is not enough if the factory returns one object."""
+        singleton = SumMetric()
+
+        collector = MetricsCollector(
+            (("singleton", MappingProxyType({})),),
+            _registry(singleton=lambda config: singleton),
+        )
+
+        with self.assertRaisesRegex(RuntimeExecutionError, "fresh"):
+            collector.collect(
+                snapshot={},
+                previous_metrics=MappingProxyType({}),
+                context=_context(),
+            )
+
+    def test_pooled_metric_factory_is_rejected(self):
+        """Alternating between a pool of instances is still reuse."""
+        pool = [SumMetric(), SumMetric()]
+        calls = []
+
+        def factory(config):
+            metric = pool[len(calls) % len(pool)]
+            calls.append(metric)
+            return metric
+
+        collector = MetricsCollector(
+            (("pooled", MappingProxyType({})),),
+            _registry(pooled=factory),
+        )
+
+        with self.assertRaisesRegex(RuntimeExecutionError, "fresh"):
+            for month in (1, 2, 3, 4):
+                collector.collect(
+                    snapshot={},
+                    previous_metrics=MappingProxyType({}),
+                    context=_context(month=month),
+                )
+
+    def test_collector_does_not_retain_instances_across_many_collections(self):
+        """Retention must not grow with run length."""
+        import gc
+        import weakref
+
+        seen = []
+
+        class TrackedMetric(Metric):
+            def __init__(self, config=None):
+                self.config = config
+
+            def compute(self, snapshot, previous_metrics, context):
+                return 1.0
+
+        def factory(config):
+            metric = TrackedMetric(config)
+            seen.append(weakref.ref(metric))
+            return metric
+
+        collector = MetricsCollector(
+            (("tracked", MappingProxyType({})),),
+            _registry(tracked=factory),
+        )
+        for month in range(1, 13):
+            collector.collect(
+                snapshot={},
+                previous_metrics=MappingProxyType({}),
+                context=_context(month=month),
+            )
+        gc.collect()
+
+        alive = [ref for ref in seen if ref() is not None]
+        self.assertLessEqual(len(alive), 2)
+
+    def test_nested_snapshot_values_cannot_be_mutated_by_a_metric(self):
+        class NestedMutatingMetric(Metric):
+            def __init__(self, config=None):
+                self.config = config
+
+            def compute(self, snapshot, previous_metrics, context):
+                snapshot["ledger"]["cash"] = 999.0
+                return 0.0
+
+        collector = MetricsCollector(
+            (("nested", MappingProxyType({})),),
+            _registry(nested=lambda config: NestedMutatingMetric(config)),
+        )
+        snapshot = {"ledger": {"cash": 1.0}}
+
+        with self.assertRaises(TypeError):
+            collector.collect(
+                snapshot=snapshot,
+                previous_metrics=MappingProxyType({}),
+                context=_context(),
+            )
+        self.assertEqual(snapshot["ledger"]["cash"], 1.0)
+
     def test_metric_implementation_exceptions_propagate(self):
         class BoomError(Exception):
             pass

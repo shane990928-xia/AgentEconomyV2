@@ -95,6 +95,13 @@ def _integer(value: Any, path: str) -> int:
 
 def _positive_number(value: Any, path: str) -> int | float:
     if type(value) is int:
+        # An unbounded integer cannot take part in the runtime's float tolerance
+        # arithmetic, so reject it here rather than letting math.isfinite raise
+        # a bare OverflowError during plan assembly.
+        try:
+            float(value)
+        except OverflowError:
+            _fail(path, "must be representable as a finite number")
         number: int | float = value
     elif type(value) is float:
         if not math.isfinite(value):

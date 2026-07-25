@@ -142,14 +142,15 @@ class ExecutionPlanCompiler:
         self,
         spec: ExperimentSpec,
     ) -> MetricsCollector | None:
+        # Schema v1 and v2 validate metric IDs but define no metrics contract,
+        # so their metric list stays inert unconditionally. Honouring it when a
+        # registry happens to be present would change replay output for
+        # already-valid v2 experiments depending on how the process was wired.
+        if spec.schema_version < 3:
+            return None
         if not spec.metrics:
             return None
         if self._metric_registry is None:
-            if spec.schema_version < 3:
-                # Schema v2 validates metric IDs but defines no metrics
-                # contract, so its metric list stays inert rather than becoming
-                # a new requirement on already-valid v2 experiments.
-                return None
             raise RuntimeAssemblyError(
                 "spec declares metrics but no metric registry was provided"
             )

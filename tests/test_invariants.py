@@ -245,6 +245,139 @@ class InvariantCheckerTest(unittest.TestCase):
 
         self.assertEqual(order, ["first", "second"])
 
+    def test_non_finite_tolerance_is_rejected_at_construction(self):
+        for label, tolerance in (
+            ("nan", float("nan")),
+            ("inf", float("inf")),
+            ("zero", 0.0),
+            ("negative", -1e-09),
+        ):
+            with self.subTest(case=label):
+                with self.assertRaises((TypeError, ValueError)):
+                    InvariantChecker(
+                        (("expenditure_closure", tolerance, "gdp", MappingProxyType({})),),
+                        _registry(),
+                    )
+
+    def test_nan_tolerance_cannot_silently_admit_a_large_residual(self):
+        """A NaN limit makes every `residual > limit` comparison false."""
+        with self.assertRaises((TypeError, ValueError)):
+            InvariantChecker(
+                (
+                    (
+                        "expenditure_closure",
+                        float("nan"),
+                        "gdp",
+                        MappingProxyType({}),
+                    ),
+                ),
+                _registry(),
+            )
+
+    def test_singleton_invariant_factory_is_rejected(self):
+        singleton = ResidualInvariant()
+
+        checker = InvariantChecker(
+            (("singleton", 1e-09, "gdp", MappingProxyType({})),),
+            _registry(singleton=lambda config: singleton),
+        )
+
+        with self.assertRaisesRegex(RuntimeExecutionError, "fresh"):
+            checker.check(
+                snapshot={},
+                metrics=MappingProxyType({"gdp": 1.0}),
+                context=_context(),
+            )
+
+    def test_pooled_invariant_factory_is_rejected(self):
+        pool = [ResidualInvariant(), ResidualInvariant()]
+        calls = []
+
+        def factory(config):
+            invariant = pool[len(calls) % len(pool)]
+            calls.append(invariant)
+            return invariant
+
+        checker = InvariantChecker(
+            (("pooled", 1e-09, "gdp", MappingProxyType({})),),
+            _registry(pooled=factory),
+        )
+
+        with self.assertRaisesRegex(RuntimeExecutionError, "fresh"):
+            for month in (1, 2, 3, 4):
+                checker.check(
+                    snapshot={},
+                    metrics=MappingProxyType({"gdp": 1.0}),
+                    context=_context(month=month),
+                )
+
+    def test_non_finite_scale_reference_value_fails_closed(self):
+        for label, value in (("nan", float("nan")), ("inf", float("inf"))):
+            with self.subTest(case=label):
+                checker = _checker()
+                with self.assertRaises(RuntimeExecutionError):
+                    checker.check(
+                        snapshot={"residual": 1e09},
+                        metrics=MappingProxyType({"gdp": value}),
+                        context=_context(),
+                    )
+
+    def test_non_numeric_scale_reference_value_fails_closed(self):
+        checker = _checker()
+
+        with self.assertRaises(RuntimeExecutionError):
+            checker.check(
+                snapshot={"residual": 0.0},
+                metrics=MappingProxyType({"gdp": "big"}),
+                context=_context(),
+            )
+
+    def test_nested_snapshot_values_cannot_be_mutated_by_an_invariant(self):
+        class NestedMutatingInvariant(Invariant):
+            def __init__(self, config=None):
+                self.config = config
+
+            def residual(self, snapshot, metrics, context):
+                snapshot["ledger"]["cash"] = 999.0
+                return 0.0
+
+        checker = InvariantChecker(
+            (("nested", 1e-09, "gdp", MappingProxyType({})),),
+            _registry(nested=lambda config: NestedMutatingInvariant(config)),
+        )
+        snapshot = {"ledger": {"cash": 1.0}}
+
+        with self.assertRaises(TypeError):
+            checker.check(
+                snapshot=snapshot,
+                metrics=MappingProxyType({"gdp": 1.0}),
+                context=_context(),
+            )
+        self.assertEqual(snapshot["ledger"]["cash"], 1.0)
+
+    def test_invariant_instances_are_not_reused_across_months(self):
+        class CountingInvariant(Invariant):
+            def __init__(self, config=None):
+                self.config = config
+                self.calls = 0
+
+            def residual(self, snapshot, metrics, context):
+                self.calls += 1
+                return 0.0 if self.calls == 1 else 1e09
+
+        checker = InvariantChecker(
+            (("counting", 1e-09, "gdp", MappingProxyType({})),),
+            _registry(counting=lambda config: CountingInvariant(config)),
+        )
+
+        for month in (1, 2, 3):
+            with self.subTest(month=month):
+                checker.check(
+                    snapshot={},
+                    metrics=MappingProxyType({"gdp": 1.0}),
+                    context=_context(month=month),
+                )
+
     def test_snapshot_and_metrics_are_read_only_for_an_invariant(self):
         class MutatingInvariant(Invariant):
             def __init__(self, config=None):

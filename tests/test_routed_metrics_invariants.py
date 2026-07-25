@@ -55,6 +55,26 @@ class SpendPolicy(Policy):
         ]
 
 
+class PlainSpendPolicy(Policy):
+    """Does not read the aggregate channel, so it works under v2 and v3."""
+
+    parallel_safe = True
+
+    def __init__(self, config):
+        self.amount = float(config["amount"])
+
+    def decide(self, entity, context):
+        return [
+            ActionProposal(
+                proposal_id=f"p-{entity.entity_id}",
+                month=context.month,
+                actor_id=entity.entity_id,
+                action_type="spend",
+                payload={"amount": self.amount},
+            )
+        ]
+
+
 class GoodsEnv(EnvModule):
     def __init__(self, config):
         self.config = config
@@ -304,6 +324,161 @@ class RoutedMetricsInvariantsTest(unittest.TestCase):
                             (Path(serial_dir) / relative).read_bytes(),
                             (Path(parallel_dir) / relative).read_bytes(),
                         )
+
+    def test_v2_context_mapping_shape_is_unchanged(self):
+        """A v2 policy that iterates the context must see the pre-v3 key set."""
+        from tests.test_experiment_spec import _valid_v2_data
+
+        observed = []
+
+        class IntrospectingPolicy(Policy):
+            parallel_safe = True
+
+            def __init__(self, config):
+                self.config = config
+
+            def decide(self, entity, context):
+                observed.append(tuple(context))
+                return []
+
+        v2_data = _valid_v2_data()
+        spec = ExperimentSpec.from_dict(v2_data)
+        plan = ExecutionPlanCompiler(
+            PolicyRegistry(
+                [
+                    PolicyRegistration(
+                        "rule_baseline", lambda config: IntrospectingPolicy(config)
+                    )
+                ]
+            ),
+            EnvModuleRegistry(
+                [
+                    EnvModuleRegistration(
+                        "goods_market", lambda config: GoodsEnv(config)
+                    )
+                ]
+            ),
+        ).compile(spec, [Entity("h0", "household", {})])
+        manifest = RunManifest.for_experiment(
+            spec, run_id="run-v2-shape", root_seed=12345
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            Scheduler.from_plan(plan, manifest, EventStore(Path(temp_dir))).step(1)
+
+        self.assertEqual(
+            observed[0],
+            ("run_id", "experiment_hash", "root_seed", "month", "scope"),
+        )
+
+    def test_v3_context_exposes_the_aggregate_channel(self):
+        plan, manifest = _plan()
+        observed = []
+
+        class IntrospectingPolicy(Policy):
+            parallel_safe = True
+
+            def __init__(self, config):
+                self.config = config
+
+            def decide(self, entity, context):
+                observed.append(tuple(context))
+                return []
+
+        spec = ExperimentSpec.from_dict(_spec_data())
+        plan = ExecutionPlanCompiler(
+            PolicyRegistry(
+                [
+                    PolicyRegistration(
+                        "spend", lambda config: IntrospectingPolicy(config)
+                    )
+                ]
+            ),
+            EnvModuleRegistry(
+                [
+                    EnvModuleRegistration(
+                        "goods_market", lambda config: GoodsEnv(config)
+                    )
+                ]
+            ),
+            metric_registry=MetricRegistry(
+                [
+                    MetricRegistration(
+                        "gdp", lambda config: SnapshotSumMetric({"key": "consumption"})
+                    )
+                ]
+            ),
+            invariant_registry=InvariantRegistry(
+                [
+                    InvariantRegistration(
+                        "expenditure_closure", lambda config: ClosureInvariant(config)
+                    )
+                ]
+            ),
+        ).compile(spec, _entities())
+        manifest = RunManifest.for_experiment(
+            spec, run_id="run-v3-shape", root_seed=12345
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            Scheduler.from_plan(plan, manifest, EventStore(Path(temp_dir))).step(1)
+
+        self.assertEqual(
+            observed[0],
+            (
+                "run_id",
+                "experiment_hash",
+                "root_seed",
+                "month",
+                "scope",
+                "entity_counts",
+                "last_metrics",
+            ),
+        )
+
+    def test_v2_metrics_stay_inert_even_when_a_registry_is_supplied(self):
+        """v2 defined no metrics contract, so v2 replay output must not change."""
+        from tests.test_experiment_spec import _valid_v2_data
+
+        v2_data = _valid_v2_data()
+        v2_data["routes"] = [{"action_type": "spend", "module_id": "goods"}]
+        spec = ExperimentSpec.from_dict(v2_data)
+        plan = ExecutionPlanCompiler(
+            PolicyRegistry(
+                [
+                    PolicyRegistration(
+                        "rule_baseline",
+                        lambda config: PlainSpendPolicy({"amount": 1.0}),
+                    )
+                ]
+            ),
+            EnvModuleRegistry(
+                [
+                    EnvModuleRegistration(
+                        "goods_market", lambda config: GoodsEnv(config)
+                    )
+                ]
+            ),
+            metric_registry=MetricRegistry(
+                [
+                    MetricRegistration(
+                        "gdp", lambda config: SnapshotSumMetric({"key": "consumption"})
+                    ),
+                    MetricRegistration(
+                        "unemployment",
+                        lambda config: SnapshotSumMetric({"key": "unemployment"}),
+                    ),
+                ]
+            ),
+        ).compile(spec, [Entity("h0", "household", {})])
+
+        self.assertIsNone(plan.metrics_collector)
+        self.assertEqual(plan.metric_ids, ())
+
+        manifest = RunManifest.for_experiment(
+            spec, run_id="run-v2", root_seed=12345
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            Scheduler.from_plan(plan, manifest, EventStore(Path(temp_dir))).step(1)
+            self.assertFalse((Path(temp_dir) / "metrics").exists())
 
     def test_schema_v3_spec_compiles_for_routed_execution(self):
         plan, _ = _plan()

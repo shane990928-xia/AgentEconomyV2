@@ -15,7 +15,10 @@ from agenteconomy_v2.envs.base import ClearingResult, EnvModule
 from agenteconomy_v2.policies.base import Policy
 from agenteconomy_v2.protocols.base import DecisionProtocol
 from agenteconomy_v2.replay.event_store import EventStore
-from agenteconomy_v2.runtime.context import RuntimeContext
+from agenteconomy_v2.runtime.context import (
+    AggregateRuntimeContext,
+    RuntimeContext,
+)
 from agenteconomy_v2.runtime.errors import RuntimeExecutionError
 from agenteconomy_v2.runtime.execution_plan import BoundEnvModule, ExecutionPlan
 from agenteconomy_v2.runtime.registries import BoundEntity
@@ -129,7 +132,17 @@ class Scheduler:
         return scheduler
 
     def _routed_context(self, month: int, scope: tuple[str, ...]) -> RuntimeContext:
-        return RuntimeContext(
+        if self.plan.schema_version < 3:
+            # Schema v2 gets the exact pre-v3 context object, so a v2 component
+            # that reflects over it emits unchanged replay bytes.
+            return RuntimeContext(
+                run_id=self.manifest.run_id,
+                experiment_hash=self.manifest.experiment_hash,
+                root_seed=self.manifest.root_seed,
+                month=month,
+                scope=scope,
+            )
+        return AggregateRuntimeContext(
             run_id=self.manifest.run_id,
             experiment_hash=self.manifest.experiment_hash,
             root_seed=self.manifest.root_seed,
