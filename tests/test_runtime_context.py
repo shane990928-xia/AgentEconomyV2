@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import FrozenInstanceError
+from types import MappingProxyType
 
 from agenteconomy_v2.runtime.context import RuntimeContext
 
@@ -27,6 +28,8 @@ class RuntimeContextTest(unittest.TestCase):
                 "root_seed": 12345,
                 "month": 4,
                 "scope": ("policy", "household.consume", "entity", "h-1"),
+                "entity_counts": MappingProxyType({}),
+                "last_metrics": MappingProxyType({}),
             },
         )
         self.assertEqual(tuple(context), RuntimeContext.MAPPING_KEYS)
@@ -99,6 +102,79 @@ class RuntimeContextTest(unittest.TestCase):
             left.rng("choice").getrandbits(64),
             right.rng("choice").getrandbits(64),
         )
+
+    def test_aggregate_channel_defaults_to_empty_read_only_mappings(self):
+        context = self.make_context()
+
+        self.assertEqual(dict(context.entity_counts), {})
+        self.assertEqual(dict(context.last_metrics), {})
+        self.assertIsInstance(context.entity_counts, MappingProxyType)
+        self.assertIsInstance(context.last_metrics, MappingProxyType)
+        self.assertEqual(
+            RuntimeContext.MAPPING_KEYS,
+            (
+                "run_id",
+                "experiment_hash",
+                "root_seed",
+                "month",
+                "scope",
+                "entity_counts",
+                "last_metrics",
+            ),
+        )
+        self.assertEqual(context["entity_counts"], context.entity_counts)
+        self.assertEqual(context["last_metrics"], context.last_metrics)
+
+    def test_aggregate_channel_copies_and_freezes_supplied_mappings(self):
+        counts = {"household": 100, "firm": 12}
+        metrics = {"gdp": 1234.5}
+
+        context = self.make_context(entity_counts=counts, last_metrics=metrics)
+
+        counts["household"] = 999
+        metrics["gdp"] = 0.0
+        self.assertEqual(dict(context.entity_counts), {"household": 100, "firm": 12})
+        self.assertEqual(dict(context.last_metrics), {"gdp": 1234.5})
+        with self.assertRaises(TypeError):
+            context.entity_counts["household"] = 1
+        with self.assertRaises(TypeError):
+            context.last_metrics["gdp"] = 1.0
+
+    def test_aggregate_channel_rejects_invalid_shapes(self):
+        cases = (
+            ("entity_counts", [("household", 1)]),
+            ("entity_counts", {"household": 1.0}),
+            ("entity_counts", {"household": True}),
+            ("entity_counts", {"household": -1}),
+            ("entity_counts", {"": 1}),
+            ("last_metrics", [("gdp", 1.0)]),
+            ("last_metrics", {"gdp": "1.0"}),
+            ("last_metrics", {"gdp": True}),
+            ("last_metrics", {"gdp": float("nan")}),
+            ("last_metrics", {"gdp": float("inf")}),
+            ("last_metrics", {" gdp": 1.0}),
+        )
+        for field_name, value in cases:
+            with self.subTest(field_name=field_name, value=value):
+                with self.assertRaises((TypeError, ValueError)):
+                    self.make_context(**{field_name: value})
+
+    def test_aggregate_channel_does_not_change_rng_streams(self):
+        plain = self.make_context()
+        enriched = self.make_context(
+            entity_counts={"household": 100},
+            last_metrics={"gdp": 1234.5},
+        )
+
+        self.assertEqual(
+            [plain.rng("decision").random() for _ in range(4)],
+            [enriched.rng("decision").random() for _ in range(4)],
+        )
+
+    def test_last_metrics_accepts_integer_values_as_numbers(self):
+        context = self.make_context(last_metrics={"count": 7})
+
+        self.assertEqual(dict(context.last_metrics), {"count": 7})
 
     def test_rng_stream_requires_exact_nonempty_trimmed_string(self):
         for stream in ("", " choice", "choice ", 1, True):

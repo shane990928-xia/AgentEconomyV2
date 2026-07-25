@@ -6,15 +6,19 @@ import sys
 import unittest
 from unittest import mock
 
+from types import MappingProxyType
+
 import agenteconomy_v2.core.experiment_spec as experiment_spec_module
 from agenteconomy_v2.core.experiment_spec import (
     ComponentSpec,
+    EntityPopulationSpec,
     EnvModuleSpec,
     EnvRouteSpec,
     EnvScheduleStepSpec,
     ExperimentSpec,
     ExperimentSpecValidationError,
     InitializationSpec,
+    InvariantSpec,
     PolicyBindingSpec,
     PopulationSpec,
     TimelineSpec,
@@ -74,6 +78,36 @@ def _valid_v2_data():
     data["routes"] = [
         {"action_type": "buy_goods", "module_id": "goods"},
         {"action_type": "quote_goods", "module_id": "goods"},
+    ]
+    return data
+
+
+def _valid_v3_data():
+    data = _valid_v2_data()
+    data["schema_version"] = 3
+    data["timeline"] = {
+        "initialization": {
+            "build_population": True,
+            "initial_matching": False,
+            "initial_accounting": True,
+        },
+        "recorded_months": 12,
+        "analysis_burnin_months": 2,
+        "measurement_months": 10,
+    }
+    data["population"] = {
+        "builder": {
+            "component_id": "synthetic_us_v1",
+            "config": {"region": "US", "weights": [1, 2.5]},
+        },
+        "counts": {"household": 100, "firm": 80, "bank": 1, "government": 1},
+    }
+    data["invariants"] = [
+        {
+            "invariant_id": "expenditure_closure",
+            "tolerance": 1e-09,
+            "scale_reference": "gdp",
+        }
     ]
     return data
 
@@ -286,7 +320,7 @@ class ExperimentSpecTest(unittest.TestCase):
             ("float", 1.0),
             ("string", "1"),
             ("older", 0),
-            ("newer", 3),
+            ("newer", 4),
         ):
             with self.subTest(case=label):
                 data = _valid_data()
@@ -1138,6 +1172,233 @@ class ExperimentSpecTest(unittest.TestCase):
         self.assertEqual(
             spec.content_hash(),
             "047fbcd34c3216d72306415a0d761e5e8c442e5dc254240a59c4985e7a926014",
+        )
+
+    def test_v1_and_v2_pinned_hashes_survive_v3_support(self):
+        self.assertEqual(
+            ExperimentSpec.from_dict(_valid_data()).content_hash(),
+            "047fbcd34c3216d72306415a0d761e5e8c442e5dc254240a59c4985e7a926014",
+        )
+        self.assertEqual(
+            ExperimentSpec.from_dict(_valid_v2_data()).content_hash(),
+            "88c147b8d32ed7fa506a81b8c2d0a7e0103b15b5a547421fb93e9887a89deffd",
+        )
+
+    def test_schema_v3_round_trips_generic_population_counts(self):
+        data = _valid_v3_data()
+
+        spec = ExperimentSpec.from_dict(data)
+
+        self.assertEqual(spec.schema_version, 3)
+        self.assertEqual(
+            dict(spec.population.counts),
+            {"household": 100, "firm": 80, "bank": 1, "government": 1},
+        )
+        self.assertIsInstance(spec.population.counts, MappingProxyType)
+        self.assertEqual(spec.population.builder.component_id, "synthetic_us_v1")
+        self.assertEqual(spec.to_dict(), data)
+
+    def test_schema_v3_population_counts_are_strict(self):
+        missing_counts = _valid_v3_data()
+        del missing_counts["population"]["counts"]
+        self.assert_invalid(
+            missing_counts, r"\$\.population: missing fields: counts"
+        )
+
+        legacy_fields = _valid_v3_data()
+        legacy_fields["population"]["households"] = 100
+        self.assert_invalid(
+            legacy_fields, r"\$\.population: unknown fields: households"
+        )
+
+        not_object = _valid_v3_data()
+        not_object["population"]["counts"] = []
+        self.assert_invalid(not_object, r"\$\.population\.counts: must be an object")
+
+        for label, value in (
+            ("float", 1.0),
+            ("bool", True),
+            ("string", "10"),
+        ):
+            with self.subTest(case=label):
+                data = _valid_v3_data()
+                data["population"]["counts"]["household"] = value
+                self.assert_invalid(data, r"\$\.population\.counts")
+
+        negative = _valid_v3_data()
+        negative["population"]["counts"]["household"] = -1
+        self.assert_invalid(negative, r"must be at least 0")
+
+        bad_key = _valid_v3_data()
+        bad_key["population"]["counts"][" household"] = 1
+        self.assert_invalid(bad_key, r"\$\.population\.counts")
+
+    def test_schema_v3_allows_zero_counts_and_empty_counts(self):
+        zero = _valid_v3_data()
+        zero["population"]["counts"] = {"household": 0}
+        self.assertEqual(
+            dict(ExperimentSpec.from_dict(zero).population.counts),
+            {"household": 0},
+        )
+
+        empty = _valid_v3_data()
+        empty["population"]["counts"] = {}
+        self.assertEqual(dict(ExperimentSpec.from_dict(empty).population.counts), {})
+
+    def test_schema_v3_counts_key_order_is_not_semantic(self):
+        original = _valid_v3_data()
+        reordered = copy.deepcopy(original)
+        reordered["population"]["counts"] = {
+            key: original["population"]["counts"][key]
+            for key in reversed(list(original["population"]["counts"]))
+        }
+
+        self.assertEqual(
+            ExperimentSpec.from_dict(original).content_hash(),
+            ExperimentSpec.from_dict(reordered).content_hash(),
+        )
+
+    def test_schema_v3_counts_values_are_semantic(self):
+        base = ExperimentSpec.from_dict(_valid_v3_data())
+        scaled_data = _valid_v3_data()
+        scaled_data["population"]["counts"]["household"] = 1000
+
+        self.assertNotEqual(
+            base.content_hash(),
+            ExperimentSpec.from_dict(scaled_data).content_hash(),
+        )
+
+    def test_schema_v3_timeline_drops_preheat_months(self):
+        with_preheat = _valid_v3_data()
+        with_preheat["timeline"]["preheat_months"] = 3
+        self.assert_invalid(
+            with_preheat, r"\$\.timeline: unknown fields: preheat_months"
+        )
+
+        spec = ExperimentSpec.from_dict(_valid_v3_data())
+        self.assertFalse(hasattr(spec.timeline, "preheat_months"))
+        self.assertEqual(spec.timeline.recorded_months, 12)
+        self.assertEqual(spec.timeline.analysis_burnin_months, 2)
+        self.assertEqual(spec.timeline.measurement_months, 10)
+
+    def test_schema_v1_and_v2_still_require_preheat_months(self):
+        for factory in (_valid_data, _valid_v2_data):
+            with self.subTest(factory=factory.__name__):
+                data = factory()
+                del data["timeline"]["preheat_months"]
+                self.assert_invalid(
+                    data, r"\$\.timeline: missing fields: preheat_months"
+                )
+
+    def test_schema_v3_requires_invariants_and_validates_entries(self):
+        missing = _valid_v3_data()
+        del missing["invariants"]
+        self.assert_invalid(missing, r"\$: missing fields: invariants")
+
+        empty = _valid_v3_data()
+        empty["invariants"] = []
+        self.assertEqual(ExperimentSpec.from_dict(empty).invariants, ())
+
+        not_array = _valid_v3_data()
+        not_array["invariants"] = {}
+        self.assert_invalid(not_array, r"\$\.invariants: must be an array")
+
+        unknown_field = _valid_v3_data()
+        unknown_field["invariants"][0]["severity"] = "high"
+        self.assert_invalid(
+            unknown_field, r"\$\.invariants\[0\]: unknown fields: severity"
+        )
+
+        duplicate = _valid_v3_data()
+        duplicate["invariants"].append(dict(duplicate["invariants"][0]))
+        self.assert_invalid(
+            duplicate,
+            r"\$\.invariants\[1\]\.invariant_id: invariant_id must be unique",
+        )
+
+        unknown_metric = _valid_v3_data()
+        unknown_metric["invariants"][0]["scale_reference"] = "not_a_metric"
+        self.assert_invalid(
+            unknown_metric,
+            r"\$\.invariants\[0\]\.scale_reference: references an undeclared metric",
+        )
+
+    def test_schema_v3_invariant_tolerance_must_be_a_positive_finite_number(self):
+        for label, value in (
+            ("zero", 0.0),
+            ("negative", -1e-09),
+            ("bool", True),
+            ("string", "1e-9"),
+            ("nan", float("nan")),
+            ("inf", float("inf")),
+        ):
+            with self.subTest(case=label):
+                data = _valid_v3_data()
+                data["invariants"][0]["tolerance"] = value
+                self.assert_invalid(data, r"\$\.invariants\[0\]\.tolerance")
+
+        integer_tolerance = _valid_v3_data()
+        integer_tolerance["invariants"][0]["tolerance"] = 1
+        spec = ExperimentSpec.from_dict(integer_tolerance)
+        self.assertEqual(spec.invariants[0].tolerance, 1)
+
+    def test_schema_v3_invariant_order_is_semantic(self):
+        data = _valid_v3_data()
+        data["metrics"] = ["gdp", "unemployment", "gross_output"]
+        data["invariants"] = [
+            {
+                "invariant_id": "expenditure_closure",
+                "tolerance": 1e-09,
+                "scale_reference": "gdp",
+            },
+            {
+                "invariant_id": "intermediate_input_closure",
+                "tolerance": 1e-09,
+                "scale_reference": "gross_output",
+            },
+        ]
+        reversed_data = copy.deepcopy(data)
+        reversed_data["invariants"].reverse()
+
+        self.assertNotEqual(
+            ExperimentSpec.from_dict(data).content_hash(),
+            ExperimentSpec.from_dict(reversed_data).content_hash(),
+        )
+
+    def test_schema_v1_and_v2_reject_invariants(self):
+        for factory in (_valid_data, _valid_v2_data):
+            with self.subTest(factory=factory.__name__):
+                data = factory()
+                data["invariants"] = []
+                self.assert_invalid(data, r"\$: unknown fields: invariants")
+
+    def test_schema_v3_canonical_json_and_hash_are_pinned(self):
+        spec = ExperimentSpec.from_dict(_valid_v3_data())
+
+        expected_json = (
+            '{"env_modules":[{"config":{"currency":"USD"},"module_id":"goods",'
+            '"module_type":"goods_market"}],"experiment":{"name":"baseline",'
+            '"seeds":[12345,2026]},"groups":{"control":{"tax_rate":0.2}},'
+            '"invariants":[{"invariant_id":"expenditure_closure",'
+            '"scale_reference":"gdp","tolerance":1e-09}],'
+            '"metrics":["gdp","unemployment"],"policy_bindings":'
+            '[{"binding_id":"household.consumption","config":{"budget_floor":0},'
+            '"entity_type":"household","policy_id":"rule_baseline"}],'
+            '"population":{"builder":{"component_id":"synthetic_us_v1",'
+            '"config":{"region":"US","weights":[1,2.5]}},"counts":'
+            '{"bank":1,"firm":80,"government":1,"household":100}},'
+            '"routes":[{"action_type":"buy_goods","module_id":"goods"},'
+            '{"action_type":"quote_goods","module_id":"goods"}],'
+            '"schedule":[{"module_id":"goods","type":"env"}],"schema_version":3,'
+            '"timeline":{"analysis_burnin_months":2,"initialization":'
+            '{"build_population":true,"initial_accounting":true,'
+            '"initial_matching":false},"measurement_months":10,'
+            '"recorded_months":12}}'
+        )
+        self.assertEqual(spec.canonical_json(), expected_json)
+        self.assertEqual(
+            spec.content_hash(),
+            hashlib.sha256(expected_json.encode("utf-8")).hexdigest(),
         )
 
 

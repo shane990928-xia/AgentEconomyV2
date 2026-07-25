@@ -12,14 +12,17 @@ from typing import Any, ClassVar
 
 __all__ = [
     "ComponentSpec",
+    "EntityPopulationSpec",
     "EnvModuleSpec",
     "EnvRouteSpec",
     "EnvScheduleStepSpec",
     "ExperimentSpec",
     "ExperimentSpecValidationError",
     "InitializationSpec",
+    "InvariantSpec",
     "PolicyBindingSpec",
     "PopulationSpec",
+    "RecordedTimelineSpec",
     "TimelineSpec",
 ]
 
@@ -88,6 +91,20 @@ def _integer(value: Any, path: str) -> int:
     if type(value) is not int:
         _fail(path, "must be an integer")
     return value
+
+
+def _positive_number(value: Any, path: str) -> int | float:
+    if type(value) is int:
+        number: int | float = value
+    elif type(value) is float:
+        if not math.isfinite(value):
+            _fail(path, "must be a finite number")
+        number = value
+    else:
+        _fail(path, "must be a number")
+    if number <= 0:
+        _fail(path, "must be greater than 0")
+    return number
 
 
 def _boolean(value: Any, path: str) -> bool:
@@ -301,6 +318,14 @@ class InitializationSpec:
 
 @dataclass(frozen=True)
 class TimelineSpec:
+    """Timeline for schema versions 1 and 2.
+
+    Schema version 3 uses :class:`RecordedTimelineSpec`, which drops
+    ``preheat_months``: warm-up months executed identical mechanics to normal
+    months and then discarded the output, which ``analysis_burnin_months``
+    already expresses without losing the data.
+    """
+
     initialization: InitializationSpec
     preheat_months: int
     recorded_months: int
@@ -362,6 +387,74 @@ class TimelineSpec:
         return {
             "initialization": self.initialization.to_dict(),
             "preheat_months": self.preheat_months,
+            "recorded_months": self.recorded_months,
+            "analysis_burnin_months": self.analysis_burnin_months,
+            "measurement_months": self.measurement_months,
+        }
+
+
+@dataclass(frozen=True)
+class RecordedTimelineSpec:
+    """Schema version 3 timeline.
+
+    Every declared month executes and is recorded; ``analysis_burnin_months``
+    narrows only the post-hoc analysis window and never suppresses execution or
+    invariant checking.
+    """
+
+    initialization: InitializationSpec
+    recorded_months: int
+    analysis_burnin_months: int
+    measurement_months: int
+
+    @classmethod
+    def _from_dict(cls, value: Any, path: str) -> RecordedTimelineSpec:
+        data = _typed_object(
+            value,
+            path,
+            frozenset(
+                {
+                    "initialization",
+                    "recorded_months",
+                    "analysis_burnin_months",
+                    "measurement_months",
+                }
+            ),
+        )
+        initialization = InitializationSpec._from_dict(
+            data["initialization"], f"{path}.initialization"
+        )
+        recorded = _integer(data["recorded_months"], f"{path}.recorded_months")
+        burnin = _integer(
+            data["analysis_burnin_months"],
+            f"{path}.analysis_burnin_months",
+        )
+        measurement = _integer(
+            data["measurement_months"],
+            f"{path}.measurement_months",
+        )
+        if recorded <= 0:
+            _fail(f"{path}.recorded_months", "must be greater than 0")
+        if burnin < 0 or burnin > recorded:
+            _fail(
+                f"{path}.analysis_burnin_months",
+                "must be between 0 and recorded_months",
+            )
+        if measurement != recorded - burnin:
+            _fail(
+                f"{path}.measurement_months",
+                "must equal recorded_months - analysis_burnin_months",
+            )
+        return cls(
+            initialization=initialization,
+            recorded_months=recorded,
+            analysis_burnin_months=burnin,
+            measurement_months=measurement,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "initialization": self.initialization.to_dict(),
             "recorded_months": self.recorded_months,
             "analysis_burnin_months": self.analysis_burnin_months,
             "measurement_months": self.measurement_months,
@@ -432,6 +525,86 @@ class PopulationSpec:
             "builder": self.builder.to_dict(),
             "households": self.households,
             "firms": self.firms,
+        }
+
+
+@dataclass(frozen=True)
+class EntityPopulationSpec:
+    """Population declared as an entity-type-generic count table.
+
+    ``counts`` is the closed universe of declared entity types and the
+    authoritative population size per type. Keys are opaque identifiers; the
+    kernel attaches no meaning to any particular key, so a bank, government, or
+    central bank is declarable without a schema change. Values are exact
+    nonnegative integers with no upper bound, so a run at any N is expressible
+    by editing integers only.
+    """
+
+    __hash__ = None
+
+    builder: ComponentSpec
+    counts: Mapping[str, int]
+
+    @classmethod
+    def _from_dict(cls, value: Any, path: str) -> EntityPopulationSpec:
+        data = _typed_object(value, path, frozenset({"builder", "counts"}))
+        builder = ComponentSpec._from_dict(data["builder"], f"{path}.builder")
+        counts_path = f"{path}.counts"
+        counts_data = _object(data["counts"], counts_path)
+        counts: dict[str, int] = {}
+        for entity_type in sorted(counts_data):
+            _identifier(entity_type, counts_path)
+            key_path = _key_path(counts_path, entity_type)
+            count = _integer(counts_data[entity_type], key_path)
+            if count < 0:
+                _fail(key_path, "must be at least 0")
+            counts[entity_type] = count
+        return cls(builder=builder, counts=MappingProxyType(counts))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"builder": self.builder.to_dict(), "counts": dict(self.counts)}
+
+
+@dataclass(frozen=True)
+class InvariantSpec:
+    """One declared accounting invariant.
+
+    ``tolerance`` is relative, not absolute: the runtime accepts a residual
+    when ``|residual| <= tolerance * max(|scale_reference value|, floor)``. An
+    absolute tolerance would itself break scale invariance, because aggregates
+    grow with population and a fixed epsilon becomes proportionally tighter
+    until float accumulation noise alone trips it.
+
+    ``scale_reference`` names a metric ID that the same spec declares, so the
+    denominator is always a quantity the run actually computes.
+    """
+
+    invariant_id: str
+    tolerance: int | float
+    scale_reference: str
+
+    @classmethod
+    def _from_dict(cls, value: Any, path: str) -> InvariantSpec:
+        data = _typed_object(
+            value,
+            path,
+            frozenset({"invariant_id", "tolerance", "scale_reference"}),
+        )
+        return cls(
+            invariant_id=_identifier(
+                data["invariant_id"], f"{path}.invariant_id"
+            ),
+            tolerance=_positive_number(data["tolerance"], f"{path}.tolerance"),
+            scale_reference=_identifier(
+                data["scale_reference"], f"{path}.scale_reference"
+            ),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "invariant_id": self.invariant_id,
+            "tolerance": self.tolerance,
+            "scale_reference": self.scale_reference,
         }
 
 
@@ -572,24 +745,27 @@ ROOT_FIELDS_V1 = frozenset(
     }
 )
 ROOT_FIELDS_V2 = ROOT_FIELDS_V1 | frozenset({"routes"})
+ROOT_FIELDS_V3 = ROOT_FIELDS_V2 | frozenset({"invariants"})
 
 
 @dataclass(frozen=True, eq=False)
 class ExperimentSpec:
-    SUPPORTED_SCHEMA_VERSIONS: ClassVar[frozenset[int]] = frozenset({1, 2})
+    SUPPORTED_SCHEMA_VERSIONS: ClassVar[frozenset[int]] = frozenset({1, 2, 3})
+    ROUTED_SCHEMA_VERSIONS: ClassVar[frozenset[int]] = frozenset({2, 3})
     __hash__ = None
 
     schema_version: int
     name: str
     seeds: tuple[int, ...]
-    timeline: TimelineSpec
-    population: PopulationSpec
+    timeline: TimelineSpec | RecordedTimelineSpec
+    population: PopulationSpec | EntityPopulationSpec
     groups: Mapping[str, Mapping[str, Any]]
     policy_bindings: tuple[PolicyBindingSpec, ...]
     env_modules: tuple[EnvModuleSpec, ...]
     routes: tuple[EnvRouteSpec, ...]
     schedule: tuple[EnvScheduleStepSpec, ...]
     metrics: tuple[str, ...]
+    invariants: tuple[InvariantSpec, ...]
 
     def __eq__(self, other: object) -> bool:
         if type(other) is not type(self):
@@ -613,7 +789,12 @@ class ExperimentSpec:
         schema_version = _integer(value["schema_version"], "$.schema_version")
         if schema_version not in cls.SUPPORTED_SCHEMA_VERSIONS:
             _fail("$.schema_version", "unsupported schema version")
-        root_fields = ROOT_FIELDS_V1 if schema_version == 1 else ROOT_FIELDS_V2
+        if schema_version == 1:
+            root_fields = ROOT_FIELDS_V1
+        elif schema_version == 2:
+            root_fields = ROOT_FIELDS_V2
+        else:
+            root_fields = ROOT_FIELDS_V3
         data = _typed_object(value, "$", root_fields)
 
         experiment = _typed_object(
@@ -634,10 +815,20 @@ class ExperimentSpec:
             seen_seeds.add(seed)
             seeds.append(seed)
 
-        timeline = TimelineSpec._from_dict(data["timeline"], "$.timeline")
-        population = PopulationSpec._from_dict(
-            data["population"], "$.population"
-        )
+        timeline: TimelineSpec | RecordedTimelineSpec
+        population: PopulationSpec | EntityPopulationSpec
+        if schema_version >= 3:
+            timeline = RecordedTimelineSpec._from_dict(
+                data["timeline"], "$.timeline"
+            )
+            population = EntityPopulationSpec._from_dict(
+                data["population"], "$.population"
+            )
+        else:
+            timeline = TimelineSpec._from_dict(data["timeline"], "$.timeline")
+            population = PopulationSpec._from_dict(
+                data["population"], "$.population"
+            )
 
         groups_data = _object(data["groups"], "$.groups")
         groups: dict[str, Mapping[str, Any]] = {}
@@ -677,7 +868,7 @@ class ExperimentSpec:
             modules.append(module)
 
         routes: list[EnvRouteSpec] = []
-        if schema_version == 2:
+        if schema_version in cls.ROUTED_SCHEMA_VERSIONS:
             route_values = _array(data["routes"], "$.routes")
             action_types: set[str] = set()
             for index, route_value in enumerate(route_values):
@@ -726,6 +917,27 @@ class ExperimentSpec:
             metric_ids.add(metric)
             metrics.append(metric)
 
+        invariants: list[InvariantSpec] = []
+        if schema_version >= 3:
+            invariant_values = _array(data["invariants"], "$.invariants")
+            invariant_ids: set[str] = set()
+            for index, invariant_value in enumerate(invariant_values):
+                invariant = InvariantSpec._from_dict(
+                    invariant_value, f"$.invariants[{index}]"
+                )
+                if invariant.invariant_id in invariant_ids:
+                    _fail(
+                        f"$.invariants[{index}].invariant_id",
+                        "invariant_id must be unique",
+                    )
+                if invariant.scale_reference not in metric_ids:
+                    _fail(
+                        f"$.invariants[{index}].scale_reference",
+                        "references an undeclared metric",
+                    )
+                invariant_ids.add(invariant.invariant_id)
+                invariants.append(invariant)
+
         return cls(
             schema_version=schema_version,
             name=name,
@@ -738,6 +950,7 @@ class ExperimentSpec:
             routes=tuple(routes),
             schedule=tuple(schedule),
             metrics=tuple(metrics),
+            invariants=tuple(invariants),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -757,8 +970,12 @@ class ExperimentSpec:
             "schedule": [step.to_dict() for step in self.schedule],
             "metrics": list(self.metrics),
         }
-        if self.schema_version == 2:
+        if self.schema_version in self.ROUTED_SCHEMA_VERSIONS:
             value["routes"] = [route.to_dict() for route in self.routes]
+        if self.schema_version >= 3:
+            value["invariants"] = [
+                invariant.to_dict() for invariant in self.invariants
+            ]
         return value
 
     def canonical_json(self) -> str:
