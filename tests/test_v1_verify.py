@@ -17,8 +17,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from agenteconomy_v2 import baselines
-from agenteconomy_v2.baselines import (
+from tools import baselines
+from tools.baselines import (
     DeclaredFile,
     V1BaselineManifest,
     VerificationIssue,
@@ -26,7 +26,7 @@ from agenteconomy_v2.baselines import (
     verify_analysis_root,
     verify_artifact_root,
 )
-from agenteconomy_v2.baselines import v1_verify
+from tools.baselines import v1_verify
 
 
 REPO_ROOT = Path(__file__).parents[1]
@@ -1983,7 +1983,7 @@ class V1VerificationCliTest(unittest.TestCase):
         )
 
     def invoke(self, *arguments):
-        cli = importlib.import_module("agenteconomy_v2.baselines.__main__")
+        cli = importlib.import_module("tools.baselines.__main__")
         stdout = io.StringIO()
         stderr = io.StringIO()
         with (
@@ -1996,7 +1996,7 @@ class V1VerificationCliTest(unittest.TestCase):
 
     @staticmethod
     def invoke_without_loader_patch(*arguments):
-        cli = importlib.import_module("agenteconomy_v2.baselines.__main__")
+        cli = importlib.import_module("tools.baselines.__main__")
         stdout = io.StringIO()
         stderr = io.StringIO()
         with redirect_stdout(stdout), redirect_stderr(stderr):
@@ -2048,7 +2048,7 @@ class V1VerificationCliTest(unittest.TestCase):
         self.assert_canonical_report(stdout, expected)
 
     def test_complete_success_runs_both_requested_checks(self):
-        cli = importlib.import_module("agenteconomy_v2.baselines.__main__")
+        cli = importlib.import_module("tools.baselines.__main__")
         with (
             mock.patch.object(
                 cli,
@@ -2098,7 +2098,7 @@ class V1VerificationCliTest(unittest.TestCase):
         artifact_path = self.artifact_root / self.artifact_declared.path
         changed = b"x" * self.artifact_declared.size_bytes
         artifact_path.write_bytes(changed)
-        cli = importlib.import_module("agenteconomy_v2.baselines.__main__")
+        cli = importlib.import_module("tools.baselines.__main__")
         with (
             mock.patch.object(
                 cli,
@@ -2369,7 +2369,7 @@ class V1VerificationCliSubprocessTest(unittest.TestCase):
 
     def run_cli(self, *arguments, timeout=30):
         return subprocess.run(
-            [sys.executable, "-m", "agenteconomy_v2.baselines", *arguments],
+            [sys.executable, "-m", "tools.baselines", *arguments],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,

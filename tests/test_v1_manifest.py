@@ -15,14 +15,14 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 from unittest import mock
 
-from agenteconomy_v2.baselines import (
+from tools.baselines import (
     DeclaredFile,
     ManifestValidationError,
     V1BaselineManifest,
     load_v1_baseline,
     validate_v1_baseline,
 )
-from agenteconomy_v2.baselines.v1_manifest import _finite_number
+from tools.baselines.v1_manifest import _finite_number
 from tools import _freeze_v1_regression_baseline as baseline_builder
 
 
@@ -353,7 +353,7 @@ class V1ManifestLoadingTest(unittest.TestCase):
         self.assertIsNone(validate_v1_baseline(manifest))
 
     def test_public_exports_are_explicit(self):
-        import agenteconomy_v2.baselines as baselines
+        import tools.baselines as baselines
 
         self.assertEqual(
             baselines.__all__,
@@ -379,15 +379,15 @@ from pathlib import Path
 import sys
 
 import agenteconomy_v2
-import agenteconomy_v2.baselines.v1_manifest
-import agenteconomy_v2.baselines.v1_verify
+import tools.baselines.v1_manifest
+import tools.baselines.v1_verify
 
-package_name = "agenteconomy_v2.baselines"
+package_name = "tools.baselines"
 for module_name in tuple(sys.modules):
     if module_name == package_name or module_name.startswith(package_name + "."):
         sys.modules.pop(module_name)
 if hasattr(agenteconomy_v2, "baselines"):
-    del agenteconomy_v2.baselines
+    del tools.baselines
 
 def reject_filesystem_access(*args, **kwargs):
     raise AssertionError("public package import accessed the filesystem")
@@ -414,8 +414,8 @@ for name in (
 ):
     setattr(Path, name, reject_filesystem_access)
 
-baselines = importlib.import_module("agenteconomy_v2.baselines")
-assert baselines.__name__ == "agenteconomy_v2.baselines"
+baselines = importlib.import_module("tools.baselines")
+assert baselines.__name__ == "tools.baselines"
 '''
         completed = subprocess.run(
             [sys.executable, "-c", probe],
@@ -431,7 +431,7 @@ assert baselines.__name__ == "agenteconomy_v2.baselines"
         self.assertEqual(completed.stderr, "")
 
     def test_private_builder_and_refresh_apis_are_not_public(self):
-        import agenteconomy_v2.baselines as baselines
+        import tools.baselines as baselines
 
         private_names = (
             "build_manifest",

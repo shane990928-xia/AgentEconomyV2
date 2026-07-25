@@ -40,7 +40,7 @@ def _write_json(value: dict[str, Any], stream: TextIO | None = None) -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = _ArgumentParser(prog="python -m agenteconomy_v2.baselines")
+    parser = _ArgumentParser(prog="python -m tools.baselines")
     subparsers = parser.add_subparsers(dest="command", required=True)
     verify = subparsers.add_parser("verify")
     verify.add_argument("--manifest", required=True)
