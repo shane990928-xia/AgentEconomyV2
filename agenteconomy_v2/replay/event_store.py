@@ -27,3 +27,9 @@ class EventStore:
             self.root_dir / "snapshots" / f"month_{month:04d}.json",
             snapshot,
         )
+
+    def write_metrics(self, month: int, metrics: dict) -> None:
+        atomic_write_json(
+            self.root_dir / "metrics" / f"month_{month:04d}.json",
+            metrics,
+        )

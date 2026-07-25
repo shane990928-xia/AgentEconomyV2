@@ -3,10 +3,12 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
 from agenteconomy_v2.actions.events import Event
 from agenteconomy_v2.actions.proposals import ActionProposal
+from agenteconomy_v2.core.experiment_spec import ExperimentSpec
 from agenteconomy_v2.core.manifest import RunManifest
 from agenteconomy_v2.entities.base import Entity
 from agenteconomy_v2.envs.base import ClearingResult, EnvModule
@@ -22,6 +24,7 @@ from agenteconomy_v2.runtime.registries import BoundEntity
 @dataclass
 class StepResult:
     snapshot: dict[str, Any]
+    metrics: Mapping[str, float] = MappingProxyType({})
 
 
 def _runtime_identifier(value: Any, label: str) -> str:
@@ -84,8 +87,10 @@ class Scheduler:
             raise TypeError("plan must be an ExecutionPlan")
         if not isinstance(manifest, RunManifest):
             raise TypeError("manifest must be a RunManifest")
-        if plan.schema_version != 2:
-            raise ValueError("routed scheduler requires plan schema version 2")
+        if plan.schema_version not in ExperimentSpec.ROUTED_SCHEMA_VERSIONS:
+            raise ValueError(
+                "routed scheduler requires plan schema version 2 or later"
+            )
         if manifest.experiment_hash != plan.experiment_hash:
             raise ValueError("manifest experiment hash does not match execution plan")
         if (
@@ -117,6 +122,10 @@ class Scheduler:
         scheduler.manifest = manifest
         scheduler.event_store = event_store
         scheduler.decision_workers = decision_workers
+        # Last committed month's metrics. Policies read this rather than the
+        # month in progress, so decision order stays unobservable and serial and
+        # parallel execution remain byte-identical.
+        scheduler._last_metrics = MappingProxyType({})
         return scheduler
 
     def _routed_context(self, month: int, scope: tuple[str, ...]) -> RuntimeContext:
@@ -126,6 +135,8 @@ class Scheduler:
             root_seed=self.manifest.root_seed,
             month=month,
             scope=scope,
+            entity_counts=self.plan.declared_entity_counts,
+            last_metrics=self._last_metrics,
         )
 
     def _routed_decide_for_entity(
@@ -310,12 +321,30 @@ class Scheduler:
                 snapshot_owner[key] = bound.module_id
             snapshot.update(result.snapshot_delta)
 
+        metrics: Mapping[str, float] = MappingProxyType({})
+        if self.plan.metrics_collector is not None:
+            metrics = self.plan.metrics_collector.collect(
+                snapshot=snapshot,
+                previous_metrics=self._last_metrics,
+                context=self._routed_context(month, ("metrics",)),
+            ).values
+
+        if self.plan.invariant_checker is not None:
+            self.plan.invariant_checker.check(
+                snapshot=snapshot,
+                metrics=metrics,
+                context=self._routed_context(month, ("invariant",)),
+            )
+
         for _, result in cleared:
             for event in result.events:
                 self.event_store.append_event(event)
 
         self.event_store.write_snapshot(month, snapshot)
-        return StepResult(snapshot=snapshot)
+        if self.plan.metrics_collector is not None:
+            self.event_store.write_metrics(month, dict(metrics))
+        self._last_metrics = metrics
+        return StepResult(snapshot=snapshot, metrics=metrics)
 
     def _legacy_decide_for_entity(
         self,

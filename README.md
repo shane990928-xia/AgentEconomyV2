@@ -10,7 +10,7 @@ The bottom layer is built around five guarantees:
 4. On POSIX systems, file writes are process-safe through `fcntl.flock` lock files and atomic replace.
 5. Randomness is derived from named deterministic streams.
 
-Runtime requirements: Python 3.10+ on a POSIX platform with `fcntl` support.
+Runtime requirements: Python 3.12+ on a POSIX platform with `fcntl` support.
 
 Run tests:
 
@@ -56,6 +56,29 @@ Schema version 1 remains readable and hash-compatible, but only
 runner will use the compiled-plan path exclusively. See the
 [runtime assembly and routing design](docs/superpowers/specs/2026-07-25-runtime-assembly-routing-design.md)
 for the Phase 1B contract and explicit non-goals.
+
+## Measurement and Accounting Invariants
+
+Schema version 3 opens the entity roster and lets the kernel measure the
+economy it runs. `population.counts` declares a count per entity type, so a
+bank, government, or central bank needs no schema change, and a run at any
+population size is expressed by editing integers.
+
+Metrics and invariants are registered components resolved before a step, so
+execution performs no lookup. A metric receives the previous month's committed
+values explicitly rather than accumulating state, and policies read last
+month's metrics through `RuntimeContext`, never the month in progress — that is
+what keeps serial and parallel execution byte-identical.
+
+Invariants return a signed residual and the runtime owns the comparison, using
+a tolerance relative to a declared metric. Absolute tolerances are themselves
+scale-dependent: aggregates grow with population, so a fixed epsilon becomes
+proportionally tighter until float noise alone trips it. The enabled invariant
+list lives in the spec and enters the experiment hash, so a check cannot be
+disabled while still claiming to be the same experiment. A violation aborts the
+month before any replay write.
+
+See the [metrics and invariants design](docs/superpowers/specs/2026-07-26-metrics-invariants-population-design.md).
 
 ## V1 Regression Baseline
 
